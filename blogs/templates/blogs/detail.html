@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ post.title }}</title>
+</head>
+<body>
+    <h1>{{ post.title }}</h1>
+
+    <p>By {{ post.owner.username }}</p>
+    <p>{{ post.date_added|date:"Y-m-d H:i" }}</p>
+
+    <div>{{ post.text|linebreaks }}</div>
+
+    <a href="{% url 'blogs:home' %}">Back to Home</a>
+</body>
+</html>

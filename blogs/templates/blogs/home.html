@@ -6,6 +6,21 @@
     <title>{{ site_name }}</title>
     <link rel="stylesheet" href="{% static 'blogs/style.css' %}">
 </head>
+<h2>Latest Issues</h2>
+
+<ul>
+    {% for post in posts %}
+        <li>
+            <a href="{% url 'blogs:detail' pk=post.pk %}">
+                {{ post.title }}
+            </a>
+            — {{ post.owner.username }}
+            — {{ post.date_added|date:"Y-m-d H:i" }}
+        </li>
+    {% empty %}
+        <li>No posts yet.</li>
+    {% endfor %}
+</ul>
 <body>
     <h1>{{ site_name }}</h1>
 

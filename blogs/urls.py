@@ -5,4 +5,5 @@ app_name = 'blogs'
 
 urlpatterns = [
     path('', views.home, name='home'),
+    path("posts/<int:pk>/", views.detail, name="detail"),
 ]
