@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>New Issue</title>
+</head>
+<body>
+    <h1>New Issue</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Publish</button>
+    </form>
+
+    <a href="{% url 'blogs:home' %}">Back to Home</a>
+</body>
+</html>

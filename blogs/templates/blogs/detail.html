@@ -12,6 +12,12 @@
 
     <div>{{ post.text|linebreaks }}</div>
 
+    {% if user.is_authenticated and user == post.owner %}
+        <a href="{% url 'blogs:edit_post' pk=post.pk %}">
+            Edit Issue
+        </a>
+    {% endif %}
+
     <a href="{% url 'blogs:home' %}">Back to Home</a>
 </body>
 </html>
