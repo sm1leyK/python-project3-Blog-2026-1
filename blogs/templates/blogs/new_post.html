@@ -1,10 +1,8 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>New Issue</title>
-</head>
-<body>
+{% extends "blogs/base.html" %}
+
+{% block title %}New Issue{% endblock %}
+
+{% block content %}
     <h1>New Issue</h1>
 
     <form method="post">
@@ -14,5 +12,4 @@
     </form>
 
     <a href="{% url 'blogs:home' %}">Back to Home</a>
-</body>
-</html>
+{% endblock %}

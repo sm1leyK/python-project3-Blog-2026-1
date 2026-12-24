@@ -1,50 +1,33 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ site_name }}</title>
-    <link rel="stylesheet" href="{% static 'blogs/style.css' %}">
-</head>
-<h2>Latest Issues</h2>
+{% extends "blogs/base.html" %}
 
-<ul>
-    {% for post in posts %}
-        <li>
-            <a href="{% url 'blogs:detail' pk=post.pk %}">
-                {{ post.title }}
-            </a>
-            — {{ post.owner.username }}
-            — {{ post.date_added|date:"Y-m-d H:i" }}
-        </li>
-    {% empty %}
-        <li>No posts yet.</li>
-    {% endfor %}
-</ul>
-<body>
-    {% if user.is_authenticated %}
-        <p>Logged in as {{ user.username }}</p>
+{% block title %}{{ site_name }}{% endblock %}
 
-        <form method="post" action="{% url 'logout' %}">
-            {% csrf_token %}
-            <button type="submit">Logout</button>
-        </form>
-    {% else %}
-        <a href="{% url 'login' %}">Login</a>
-    {% endif %}
+{% block content %}
     <h1>{{ site_name }}</h1>
 
     <h2>About Me</h2>
-
     <p>Hi, I'm {{ name }}.</p>
     <p>{{ introduction }}</p>
 
     <h2>My Interests</h2>
-
     <ul>
         {% for interest in interests %}
             <li>{{ interest }}</li>
         {% endfor %}
     </ul>
-</body>
-</html>
+
+    <h2>Latest Issues</h2>
+    <ul>
+        {% for post in posts %}
+            <li>
+                <a href="{% url 'blogs:detail' pk=post.pk %}">
+                    {{ post.title }}
+                </a>
+                — {{ post.owner.username }}
+                — {{ post.date_added|date:"Y-m-d H:i" }}
+            </li>
+        {% empty %}
+            <li>No posts yet.</li>
+        {% endfor %}
+    </ul>
+{% endblock %}
