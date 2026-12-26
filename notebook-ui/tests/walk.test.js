@@ -7,6 +7,8 @@ test('Handle and byline are distinct', () => {
   assert.equal(handle, 'sm1leyK')
   assert.equal(displayName(handle), 'Ruikang HUANG')
   assert.equal(displayName('Mason Huang'), authorName)
+  assert.equal(displayName('sm1ley-test'), authorName)
+  assert.equal(displayName('sm1ley'), authorName)
   assert.equal(displayName('Guest'), 'Guest')
 })
 // Synthetic geometry fixtures, independent of browser, for testing the path math.

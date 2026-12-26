@@ -106,7 +106,7 @@ function Header() {
       <nav className={menu ? 'open' : ''} onClick={() => open(false)}>
         {['home', 'issues', 'about'].map((p) => (
           <Link key={p} to={p} aria-current={p === page ? 'page' : undefined}>
-            {p}
+            {p === 'issues' ? 'blog' : p}
           </Link>
         ))}
         {user ? (
@@ -121,9 +121,9 @@ function Header() {
         )}
       </nav>
       <div className="actions">
-        <Link className="write" to="new" aria-label="New issue">
+        <Link className="write" to="new" aria-label="New Post">
           <PenLine size={17} />
-          <span>New issue</span>
+          <span>New Post</span>
         </Link>
         <button
           role="switch"
@@ -236,7 +236,7 @@ function Shelf({ list, title, home }) {
         <h2>{title}</h2>
         {home && (
           <Link to="issues">
-            All issues <ArrowUpRight size={17} />
+            Blog Archive <ArrowUpRight size={17} />
           </Link>
         )}
       </div>
@@ -249,7 +249,7 @@ function Shelf({ list, title, home }) {
           <ArrowUpRight className="jump" size={20} />
         </Link>
       ))}
-      {!list.length && <p>{home ? 'No earlier issues yet.' : 'Nothing here yet. Try a shorter search or pick All.'}</p>}
+      {!list.length && <p>{home ? 'No earlier posts yet.' : 'Nothing here yet. Try a shorter search or pick All.'}</p>}
     </section>
   )
 }
@@ -332,27 +332,27 @@ function Home() {
         </div>
         {!quiet && <Walk />}
       </section>
-      <section className="latest" aria-label="Latest issue">
+      <section className="latest" aria-label="Latest Post">
         {!post ? (
           <Link className="featured" to="new">
             <div className="featureText">
-              <div className="kicker">{!quiet && <Star />} Issue #001</div>
+              <div className="kicker">{!quiet && <Star />} Post #001</div>
               <h2>Still a blank page.</h2>
               <p>Every notebook needs a first line.</p>
-              <div className="featureBottom"><span>Write the first issue <ArrowRight size={21}/></span></div>
+              <div className="featureBottom"><span>Write the first post <ArrowRight size={21}/></span></div>
             </div>
             {!quiet && <Art art={1}/>}
           </Link>
         ) : <Link className="featured" to={'issue/' + post.id}>
           <div className="featureText">
             <div className="kicker">
-              {!quiet && <Star />}Latest issue <b>{number(post.id)}</b>
+              {!quiet && <Star />}Latest Post <b>{number(post.id)}</b>
             </div>
             <h2>{post.title}</h2>
             <p>{post.lead || post.body.slice(0, 120)}</p>
             <div className="featureBottom">
               <span>
-                Read issue <ArrowRight size={21} />
+                Read post <ArrowRight size={21} />
               </span>
               <Meta post={post} />
             </div>
@@ -377,7 +377,7 @@ function Home() {
         )}
       </section>
       {!quiet && posts.length > 0 && <IssueTape posts={posts.slice(0, 7)} Link={Link} />}
-      <Shelf list={posts.slice(1, 5)} title="Back issues" home />
+      <Shelf list={posts.slice(1, 5)} title="Recent Posts" home />
       {!quiet && <Activity posts={posts} today={boot.today} Link={Link} />}
       {!quiet && <Scratchpad />}
     </>
@@ -450,11 +450,10 @@ function About() {
         still arguing.
       </p>
       <p>
-        Each post gets its own issue number. I like the idea that even a three-line story gets a
-        cover.
+        I like giving each post its own cover, even when it’s only a few lines.
       </p>
       <Link to="issues" className="btn">
-        Browse issues <ArrowRight size={18} />
+        Browse posts <ArrowRight size={18} />
       </Link>
     </section>
   )
@@ -468,7 +467,7 @@ function Archive() {
   )
   return (
     <div className="archive">
-      <h1>All issues</h1>
+      <h1>Blog Archive</h1>
       <p className="introLine">
         I publish <Revision name="archive" />.
       </p>
@@ -484,7 +483,7 @@ function Archive() {
           <Search />
           <input
             type="search"
-            aria-label="Search issues"
+            aria-label="Search posts"
             placeholder="Search the notebook"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -492,7 +491,7 @@ function Archive() {
         </label>
       </div>
       <Shelf
-        title={results.length + ' ' + (results.length === 1 ? 'issue' : 'issues')}
+        title={results.length + ' ' + (results.length === 1 ? 'post' : 'posts')}
         list={results}
       />
     </div>
@@ -571,10 +570,10 @@ function Story({ post }) {
       <div className="storyNav">
         <button onClick={() => go(back)} data-fx="shelf">
           <ChevronLeft size={19} />
-          Back to {back === 'home' ? 'home' : 'issues'}
+          Back to {back === 'home' ? 'home' : 'blog'}
         </button>
         <span>
-          Issue {number(post.id)} &nbsp; / &nbsp; {post.tag}
+          Post {number(post.id)} &nbsp; / &nbsp; {post.tag}
         </span>
       </div>
       <div className="opening">
@@ -582,7 +581,7 @@ function Story({ post }) {
           <h1>{post.title}</h1>
           {post.lead && <p>{post.lead}</p>}
           <Meta post={post} author />
-          {post.editable && <Link className="editIssue" to={'edit/' + post.id}><PenLine size={16}/> Edit issue</Link>}
+          {post.editable && <Link className="editIssue" to={'edit/' + post.id}><PenLine size={16}/> Edit Post</Link>}
         </div>
         {!quiet && (
           <button
@@ -624,7 +623,7 @@ function Story({ post }) {
               )
             }
           >
-            End of issue {number(post.id)} ✳
+            End of post {number(post.id)} ✳
           </button>
         )}
       </div>
@@ -705,7 +704,7 @@ function Compose({editing}) {
   }
   return (
     <section className="editor">
-      <h1>{editing ? 'Edit issue ' + number(next) : 'Write an issue'}</h1>
+      <h1>{editing ? 'Edit Post ' + number(next) : 'Write a post'}</h1>
       <p className="introLine">
         Start with <Revision name="write" />.
       </p>
@@ -733,12 +732,12 @@ function Compose({editing}) {
             />
           </label>
           <p>
-            {user ? 'By ' + displayName(user) + ' · ' : ''}{editing ? 'Only you can edit this issue.' : 'Your draft stays on this device until you publish.'}
+            {user ? 'By ' + displayName(user) + ' · ' : ''}{editing ? 'Only you can edit this post.' : 'Your draft stays on this device until you publish.'}
           </p>
           {error && <p role="alert">{error}</p>}
           <button className="btn" data-fx="save">
             <PenLine />
-            {editing ? 'Save changes' : 'Publish Issue'}
+            {editing ? 'Save changes' : 'Publish Post'}
           </button>
           <Link className="minor" to={editing ? "issue/" + editing.id : "home"}>
             {editing ? "Cancel" : "Back home"}
@@ -827,7 +826,7 @@ function App() {
   useLayoutEffect(() => {
     document.title =
       (post?.title ||
-        { home: '', login: 'Log in', issues: 'Issues', new: 'New Issue', about: 'About' }[page] ||
+        { home: '', login: 'Log in', issues: 'Blog Archive', new: 'New Post', about: 'About' }[page] ||
         '') +
       (page === 'home' ? '' : ' · ') +
       siteTitle

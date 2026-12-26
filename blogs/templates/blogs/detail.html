@@ -14,7 +14,7 @@
 
     {% if user.is_authenticated and user == post.owner %}
         <a href="{% url 'blogs:edit_post' pk=post.pk %}">
-            Edit Issue
+            Edit Post
         </a>
     {% endif %}
 

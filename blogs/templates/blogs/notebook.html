@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#faf7ee">
     <title>{% if post %}{{ post.title }} · {% endif %}sm1leyK · Blog (2026) #1</title>
     <link rel="icon" href="{% static 'blogs/notebook/bolt.svg' %}">
-    <link rel="stylesheet" href="{% static 'blogs/notebook/assets/notebook.css' %}?v=33">
+    <link rel="stylesheet" href="{% static 'blogs/notebook/assets/notebook.css' %}?v=34">
 </head>
 <body>
     <div id="root"></div>
@@ -15,7 +15,7 @@
         <main class="wrap">
             <a href="{% url 'blogs:home' %}">Blog (2026) #1</a>
             {% if user.is_authenticated %}
-                <a href="{% url 'blogs:new_post' %}">New Issue</a>
+                <a href="{% url 'blogs:new_post' %}">New Post</a>
                 <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Logout</button></form>
             {% else %}<a href="{% url 'login' %}">Log in</a>{% endif %}
             {% if form %}
@@ -25,7 +25,7 @@
                 </form>
             {% elif post %}
                 <h1>{{ post.title }}</h1><p>{{ post.owner.username }}</p>{{ post.text|linebreaks }}
-                {% if post.owner == user %}<a href="{% url 'blogs:edit_post' post.pk %}">Edit Issue</a>{% endif %}
+                {% if post.owner == user %}<a href="{% url 'blogs:edit_post' post.pk %}">Edit Post</a>{% endif %}
             {% else %}
                 {% for p in notebook.posts %}<p><a href="{% url 'blogs:detail' p.id %}">{{ p.title }}</a></p>{% empty %}No posts yet.{% endfor %}
             {% endif %}
@@ -33,6 +33,6 @@
     </noscript>
     {{ notebook|json_script:"notebook-data" }}
     <div hidden id="auth-data" data-next="{{ next }}" data-logout="{% url 'logout' %}">{% csrf_token %}</div>
-    <script type="module" src="{% static 'blogs/notebook/assets/notebook.js' %}?v=33"></script>
+    <script type="module" src="{% static 'blogs/notebook/assets/notebook.js' %}?v=34"></script>
 </body>
 </html>
