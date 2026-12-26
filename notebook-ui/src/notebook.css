@@ -1,0 +1,267 @@
+/* The tape crosses the margins, but the whole page stays within its scrollport. */
+#root:has(.issueTape) {
+  overflow-x: clip;
+}
+.issueTape {
+  width: 100vw;
+  margin: 0 calc(50% - 50vw);
+  padding: clamp(36px, 4.4vw, 65px) 0;
+  overflow: clip;
+}
+.issueTape + .shelf {
+  margin-top: 0;
+}
+.strip {
+  display: flex;
+  align-items: center;
+  margin: 0 -3px;
+  transform: rotate(-1.35deg);
+  transform: rotate(max(-2.4deg, atan2(-32px, 100vw)));
+  color: #282416;
+  background: linear-gradient(101deg, #f8e289, #ffec9d 35%, #fae48f 83%, #f8df82);
+  box-shadow: 0 1px 2px #5a411814;
+}
+.night .strip {
+  background: #e9cb74;
+}
+.strip button {
+  color: #2046b4;
+  min-width: 48px;
+  min-height: 44px;
+  padding-left: 4px;
+}
+.strip button:hover {
+  color: #20201e;
+}
+.strip :focus-visible {
+  outline: 2px solid #2046b4;
+  outline-offset: -3px;
+}
+.issueRail {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.roll,
+.roll a {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.roll {
+  gap: 0;
+}
+.roll a {
+  min-height: 44px;
+  padding-right: 20px;
+  font: 600 24px/1.2 var(--hand);
+}
+.roll b,
+.roll svg {
+  color: #2046b4;
+}
+.roll b {
+  font-weight: 700;
+}
+.roll svg {
+  width: 22px;
+  margin: 0 12px 0 2px;
+  transform: rotate(-9deg);
+}
+.roll a:hover span {
+  text-decoration: underline wavy #2046b4 1.3px;
+  text-underline-offset: 4px;
+}
+.activity {
+  margin: 55px 0 0;
+  --unit: 12px;
+  --gap: 3px;
+  --week: calc(var(--unit) + var(--gap));
+  --labels: 25px;
+}
+.activity .sectionHead span {
+  color: var(--blue);
+  font: 650 22px var(--hand);
+  transform: rotate(-2deg);
+}
+.calendarBody,
+.calendarFoot,
+.onThisDay a,
+.scale {
+  display: flex;
+  align-items: center;
+}
+.calendarBody,
+.calendarFoot {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.1;
+}
+.calendarBody {
+  margin-top: 16px;
+  align-items: flex-start;
+  gap: 8px;
+}
+.weekNames {
+  padding-top: calc(var(--labels) + var(--week) + 2px);
+  display: grid;
+  grid-auto-rows: calc(var(--week) * 2);
+}
+.weeks {
+  min-width: 0;
+  flex: 1;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+  padding: 2px;
+}
+.months,
+.squares {
+  display: grid;
+  grid-template-columns: repeat(53, minmax(var(--unit), 1fr));
+  gap: var(--gap);
+}
+.months {
+  height: var(--labels);
+}
+.months span {
+  grid-row: 1;
+}
+.squares {
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, var(--unit));
+  padding-bottom: 3px;
+}
+.activity [data-level] {
+  border-radius: 2.5px;
+  background: color-mix(in srgb, var(--ink) 9%, var(--paper));
+}
+.activity [data-level='1'] {
+  background: #90b9f6;
+}
+.activity [data-level='2'] {
+  background: #578def;
+}
+.activity [data-level='3'] {
+  background: #295cd9;
+}
+.activity [data-level='4'] {
+  background: #14328a;
+}
+.night .activity [data-level='1'] {
+  background: #435f9f;
+}
+.night .activity [data-level='2'] {
+  background: #6087df;
+}
+.night .activity [data-level='3'] {
+  background: #84aefe;
+}
+.night .activity [data-level='4'] {
+  background: #c0d9ff;
+}
+.squares button[aria-pressed='true'],
+.squares button:hover,
+.squares button:focus-visible {
+  outline: 1.6px solid var(--blue);
+  outline-offset: 1px;
+}
+.squares button:hover,
+.squares button:focus-visible {
+  outline-color: var(--ink);
+}
+.calendarFoot {
+  justify-content: space-between;
+  margin: 10px 0 0;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.scale {
+  gap: 4px;
+}
+.scale i {
+  width: 12px;
+  height: 12px;
+}
+.onThisDay {
+  margin-top: 9px;
+  min-height: 30px;
+}
+.onThisDay a {
+  width: fit-content;
+  max-width: 100%;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  font-size: 16px;
+  font-weight: 550;
+}
+.onThisDay b {
+  font: 700 20px var(--hand);
+  color: var(--blue);
+}
+.onThisDay svg {
+  flex-shrink: 0;
+}
+.onThisDay a:hover {
+  color: var(--blue);
+}
+@media (max-width: 840px) {
+  .activity {
+    margin-right: max(0px, 44px - 5.5vw);
+  }
+}
+@media (max-width: 650px) {
+  .strip {
+    transform: rotate(-2.3deg);
+  }
+  .roll a {
+    font-size: 21px;
+    gap: 7px;
+    padding-right: 13px;
+  }
+  .roll svg {
+    width: 19px;
+    margin-right: 6px;
+  }
+  .activity {
+    margin-top: 40px;
+    --unit: 17px;
+    --gap: 4px;
+  }
+  .activity .sectionHead {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .activity .sectionHead span {
+    font-size: 18px;
+  }
+  .activity .sectionHead h2 {
+    font-size: 22px;
+  }
+  .weekNames {
+    padding-top: calc(var(--labels) + var(--week) + 4px);
+  }
+  .calendarFoot {
+    font-size: 12px;
+  }
+  .scale i {
+    width: 9px;
+    height: 9px;
+  }
+}
+/* Leave room for the final dive without placing the walker over a link. */
+main:has(.walkSlot) .activity + .pad {
+  margin-top: 106px;
+}
+.onThisDay b {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.squares button {
+  touch-action: pan-x pan-y pinch-zoom;
+}

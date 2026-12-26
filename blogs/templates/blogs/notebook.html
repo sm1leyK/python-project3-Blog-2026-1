@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#faf7ee">
+    <title>{% if post %}{{ post.title }} · {% endif %}sm1leyK · Blog (2026) #1</title>
+    <link rel="icon" href="{% static 'blogs/notebook/bolt.svg' %}">
+    <link rel="stylesheet" href="{% static 'blogs/notebook/assets/notebook.css' %}?v=33">
+</head>
+<body>
+    <div id="root"></div>
+    <noscript>
+        <main class="wrap">
+            <a href="{% url 'blogs:home' %}">Blog (2026) #1</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'blogs:new_post' %}">New Issue</a>
+                <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Logout</button></form>
+            {% else %}<a href="{% url 'login' %}">Log in</a>{% endif %}
+            {% if form %}
+                <form method="post">{% csrf_token %}{{ form.as_p }}
+                    <input type="hidden" name="next" value="{{ next }}">
+                    <button type="submit">{% if notebook.page == 'login' %}Log in{% else %}Save{% endif %}</button>
+                </form>
+            {% elif post %}
+                <h1>{{ post.title }}</h1><p>{{ post.owner.username }}</p>{{ post.text|linebreaks }}
+                {% if post.owner == user %}<a href="{% url 'blogs:edit_post' post.pk %}">Edit Issue</a>{% endif %}
+            {% else %}
+                {% for p in notebook.posts %}<p><a href="{% url 'blogs:detail' p.id %}">{{ p.title }}</a></p>{% empty %}No posts yet.{% endfor %}
+            {% endif %}
+        </main>
+    </noscript>
+    {{ notebook|json_script:"notebook-data" }}
+    <div hidden id="auth-data" data-next="{{ next }}" data-logout="{% url 'logout' %}">{% csrf_token %}</div>
+    <script type="module" src="{% static 'blogs/notebook/assets/notebook.js' %}?v=33"></script>
+</body>
+</html>

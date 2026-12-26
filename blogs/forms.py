@@ -5,4 +5,4 @@ from .models import BlogPost
 class BlogPostForm(forms.ModelForm):
     class Meta:
         model = BlogPost
-        fields = ["title", "text"]
+        fields = ["title", "text", "cover"]
