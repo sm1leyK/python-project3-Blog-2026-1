@@ -9,11 +9,11 @@ export const boot = {
   ...state,
   posts: state.posts.map(p => ({
     ...p,
-    author: displayName(p.author)
+    author: p.nickname || displayName(p.author)
   }))
 }
 const pages = {
-  mine: '/my-posts/', home: '/', issues: '/issues/', about: '/about/',
+  signup: '/accounts/signup/', profile: '/accounts/profile/', mine: '/my-posts/', home: '/', issues: '/issues/', about: '/about/',
   new: '/posts/new/', login: '/accounts/login/'
 }
 export function url(page) {

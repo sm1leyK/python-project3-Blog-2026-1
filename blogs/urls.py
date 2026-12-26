@@ -4,6 +4,8 @@ from . import views
 app_name = 'blogs'
 
 urlpatterns = [
+    path("accounts/signup/", views.signup, name="signup"),
+    path("accounts/profile/", views.profile, name="profile"),
     path("my-posts/", views.mine, name="mine"),
     path("posts/search/", views.search, name="search"),
     path("posts/<int:pk>/body/", views.body, name="body"),

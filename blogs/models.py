@@ -16,3 +16,11 @@ class BlogPost(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Profile(models.Model):
+    POSES = ("wave", "airborne", "nap", "lounge", "hang", "ready")
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    nickname = models.CharField(max_length=32, blank=True)
+    bio = models.CharField(max_length=200, blank=True)
+    avatar = models.CharField(max_length=16, choices=[(p, p) for p in POSES], default="wave")
