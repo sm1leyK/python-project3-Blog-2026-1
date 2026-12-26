@@ -33,7 +33,7 @@ export function onTap(e) {
   const [x, y] = point(e)
   if (e.target.closest('.logo')) {
     bubble(
-      ['I signed it myself.', 'That dot is an eye.', 'You just poked me in it.'][count++ % 3],
+      ['这可是我亲手签的。', '那个点是眼睛。', '你刚刚戳到我眼睛了。'][count++ % 3],
       x,
       y,
     )

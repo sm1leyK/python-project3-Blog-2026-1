@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#faf7ee">
     <title>{% if post %}{{ post.title }} · {% endif %}sm1leyK · Blog (2026) #1</title>
     <link rel="icon" href="{% static 'blogs/notebook/bolt.svg' %}">
-    <link rel="stylesheet" href="{% static 'blogs/notebook/assets/notebook.css' %}?v=42">
+    <link rel="stylesheet" href="{% static 'blogs/notebook/assets/notebook.css' %}?v=43">
 </head>
 <body>
     <div id="root"></div>
@@ -33,6 +33,6 @@
     </noscript>
     {{ notebook|json_script:"notebook-data" }}
     <div hidden id="auth-data" data-next="{{ next }}" data-logout="{% url 'logout' %}">{% csrf_token %}</div>
-    <script type="module" src="{% static 'blogs/notebook/assets/notebook.js' %}?v=42"></script>
+    <script type="module" src="{% static 'blogs/notebook/assets/notebook.js' %}?v=43"></script>
 </body>
 </html>
