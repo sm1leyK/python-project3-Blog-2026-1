@@ -165,5 +165,5 @@ class Command(BaseCommand):
                     # No hardcoded password / staff permissions. Use changepassword to enable login.
                     author = User.objects.create_user(username=AUTHORS[-1])
                 for title, body, cover in pending:
-                    BlogPost.objects.create(owner=author, title=title, text=body, cover=cover)
+                    BlogPost.objects.create(owner=author, title=title, text=body, cover=cover, category="Projects" if cover == 6 else "Thoughts")
         self.stdout.write(self.style.SUCCESS(f"Imported {len(pending)} posts; deleted {len(selected)} selected test posts."))

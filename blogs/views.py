@@ -3,11 +3,12 @@ from zoneinfo import ZoneInfo
 
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
-from django.core.exceptions import PermissionDenied
-from django.shortcuts import get_object_or_404, redirect, render
+from django.db.models.functions import Substr
+from django.http import JsonResponse
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_safe, require_http_methods
+from django.views.decorators.http import require_safe, require_http_methods, require_POST
 
 from .forms import BlogPostForm
 from .models import BlogPost
@@ -15,39 +16,45 @@ from .models import BlogPost
 PUBLICATION_ZONE = ZoneInfo("Asia/Shanghai")
 
 
-def issue_data(post, viewer):
+def post_data(post, viewer, full=False):
     return {
-        "id": post.pk,
-        "title": post.title,
-        "body": post.text,
-        "author": post.owner.get_username(),
+        "id": post.pk, "title": post.title,
+        "body": post.text if full else post.excerpt,
+        "full": full, "tag": post.category, "tags": post.tags,
+        "draft": post.is_draft, "author": post.owner.get_username(),
         "date": timezone.localdate(post.date_added, PUBLICATION_ZONE).isoformat(),
         "art": post.cover if post.cover is not None else (post.pk - 1) % 8,
         "editable": viewer.is_authenticated and post.owner_id == viewer.pk,
     }
 
 
-def notebook_context(request, page, form=None, created=False):
-    posts = BlogPost.objects.select_related("owner").order_by("-date_added", "-pk")
+def summaries():
+    return (BlogPost.objects.select_related("owner").defer("text")
+            .annotate(excerpt=Substr("text", 1, 120)).order_by("-date_added", "-pk"))
+
+
+def notebook_context(request, page, form=None, post=None):
     data = {
-        "page": page,
+        "page": page, "posts": [], "categories": BlogPost.CATEGORIES,
         "user": request.user.get_username() if request.user.is_authenticated else "",
         "userId": request.user.pk,
-        "posts": [issue_data(post, request.user) for post in posts],
-        "created": created,
         "today": timezone.localdate(timezone=PUBLICATION_ZONE).isoformat(),
     }
+    if page in ("home", "issues", "about") or page.startswith("issue/"):
+        data["posts"] = [post_data(p, request.user) for p in summaries().filter(is_draft=False)]
+    if post:
+        data["current"] = post_data(post, request.user, full=True)
     if form is not None and form.is_bound:
         data["errors"] = [str(message) for errors in form.errors.values() for message in errors]
         if isinstance(form, BlogPostForm):
             data["unsaved"] = {
-                "title": form["title"].value() or "",
-                "body": form["text"].value() or "",
-                "art": form.cleaned_data.get("cover"),
+                "title": form["title"].value() or "", "body": form["text"].value() or "",
+                "art": form.cleaned_data.get("cover"), "tag": form["category"].value(),
+                "tags": form["tags"].value() or "",
             }
         else:
             data["username"] = form["username"].value() or ""
-    return {"notebook": data, "form": form}
+    return {"notebook": data, "form": form, "post": post}
 
 
 class NotebookLogin(LoginView):
@@ -66,42 +73,102 @@ def home(request, page="home"):
 
 
 @never_cache
+def missing(request, exception=None, unmatched=None):
+    return render(request, "blogs/error.html", {"code": 404}, status=404)
+
+
+@never_cache
+def forbidden(request, exception=None):
+    return render(request, "blogs/error.html", {"code": 403}, status=403)
+
+
+@never_cache
 @require_safe
 def detail(request, pk):
-    post = get_object_or_404(BlogPost, pk=pk)
+    post = BlogPost.objects.select_related("owner").filter(pk=pk, is_draft=False).first()
+    if not post:
+        return missing(request)
+    context = notebook_context(request, f"issue/{pk}", post=post)
     created = request.session.get("notebook_created") == pk
     if created:
         del request.session["notebook_created"]
-    context = notebook_context(request, f"issue/{pk}", created=created)
-    return render(request, "blogs/notebook.html", {**context, "post": post})
+    context["notebook"]["created"] = created
+    context["notebook"]["clearDraft"] = request.session.pop("clear_draft", False)
+    return render(request, "blogs/notebook.html", context)
+
+
+@never_cache
+@require_safe
+def body(request, pk):
+    post = BlogPost.objects.select_related("owner").filter(pk=pk, is_draft=False).first()
+    if not post:
+        return JsonResponse({"error": "Not found"}, status=404)
+    return JsonResponse(post_data(post, request.user, full=True))
+
+
+@never_cache
+@require_safe
+def search(request):
+    q = request.GET.get("q", "").strip()[:160]
+    ids = BlogPost.objects.filter(is_draft=False, text__icontains=q).values_list("pk", flat=True)
+    return JsonResponse(list(ids) if q else [], safe=False)
+
+
+@never_cache
+@login_required
+@require_safe
+def mine(request):
+    context = notebook_context(request, "mine")
+    data = context["notebook"]
+    data["mine"] = [post_data(p, request.user) for p in summaries().filter(owner=request.user)]
+    data["notice"] = request.session.pop("notice", "")
+    data["clearDraft"] = request.session.pop("clear_draft", False)
+    return render(request, "blogs/notebook.html", context)
 
 
 @never_cache
 @login_required
 @require_http_methods(["GET", "POST"])
-def new_post(request):
-    form = BlogPostForm(request.POST if request.method == "POST" else None)
-    if request.method == "POST" and form.is_valid():
-        post = form.save(commit=False)
-        post.owner = request.user
-        post.save()
-        request.session["notebook_created"] = post.pk
-        return redirect("blogs:detail", pk=post.pk)
-    return render(request, "blogs/notebook.html", notebook_context(request, "new", form))
-
-
-@never_cache
-@login_required
-@require_http_methods(["GET", "POST"])
-def edit_post(request, pk):
-    post = get_object_or_404(BlogPost, pk=pk)
-    if post.owner_id != request.user.pk:
-        raise PermissionDenied
+def compose(request, pk=None):
+    post = None
+    if pk is not None:
+        post = BlogPost.objects.filter(pk=pk).first()
+        if not post or (post.is_draft and post.owner_id != request.user.pk):
+            return missing(request)
+        if post.owner_id != request.user.pk:
+            return forbidden(request)
+    was_draft = post is not None and post.is_draft
     form = BlogPostForm(request.POST if request.method == "POST" else None, instance=post)
     if request.method == "POST" and form.is_valid():
-        if "cover" not in request.POST:
-            form.instance.cover = BlogPost.objects.values_list("cover", flat=True).get(pk=pk)
-        form.save()
-        return redirect("blogs:detail", pk=post.pk)
-    context = notebook_context(request, f"edit/{pk}", form)
-    return render(request, "blogs/notebook.html", {**context, "post": post})
+        saved = form.save(commit=False)
+        saved.owner = request.user
+        saved.is_draft = request.POST.get("action", "draft" if was_draft else "publish") == "draft"
+        if was_draft and not saved.is_draft:
+            saved.date_added = timezone.now()
+        saved.save()
+        if not pk:
+            request.session["clear_draft"] = True
+        if saved.is_draft:
+            request.session["notice"] = "Draft saved"
+            return redirect("blogs:mine")
+        if not pk or was_draft:
+            request.session["notebook_created"] = saved.pk
+        return redirect("blogs:detail", pk=saved.pk)
+    page = f"edit/{pk}" if pk else "new"
+    return render(request, "blogs/notebook.html", notebook_context(request, page, form, post))
+
+
+@never_cache
+@login_required
+@require_POST
+def delete_post(request, pk):
+    post = BlogPost.objects.filter(pk=pk).first()
+    if not post or (post.is_draft and post.owner_id != request.user.pk):
+        return missing(request)
+    if post.owner_id != request.user.pk:
+        return forbidden(request)
+    if request.POST.get("confirm") != str(pk):
+        return JsonResponse({"error": "Confirmation required"}, status=400)
+    post.delete()
+    request.session["notice"] = "Post deleted"
+    return redirect("blogs:mine")

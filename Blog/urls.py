@@ -15,7 +15,7 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from blogs.views import NotebookLogin
+from blogs.views import NotebookLogin, missing
 from django.urls import path, include
 
 urlpatterns = [
@@ -23,5 +23,9 @@ urlpatterns = [
     path("accounts/login/", NotebookLogin.as_view()),
     path("accounts/", include("django.contrib.auth.urls")),
     path("", include("blogs.urls")),
+    path("<path:unmatched>/", missing),
 ]
 
+
+handler403 = "blogs.views.forbidden"
+handler404 = "blogs.views.missing"
