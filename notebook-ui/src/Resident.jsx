@@ -1,4 +1,4 @@
-import React, {useEffect, useRef, useState} from 'react'
+import React, {useEffect, useState} from 'react'
 import {Figure} from './Smiley'
 
 const replies = [
@@ -46,33 +46,4 @@ export function Polish() {
       </span>}
     </span>
   </span>
-}
-
-export function MarginWalker({reading}) {
-  const rail = useRef(null)
-  const [pose,setPose] = useState('lounge')
-  useEffect(()=>{
-    const media = matchMedia('(prefers-reduced-motion: reduce)')
-    let timer
-    function move(){
-      const progress = Math.min(1,Math.max(0,scrollY / Math.max(1,document.documentElement.scrollHeight-innerHeight)))
-      rail.current.style.left = media.matches ? '0%' : (progress*100)+'%'
-      rail.current.style.setProperty("--progress",media.matches ? 0 : progress)
-      clearTimeout(timer)
-      if(media.matches || progress >= .995) return setPose('lounge')
-      setPose(['stepA','airborne','stepB','land'][Math.floor(scrollY/40)%4] || 'ready')
-      timer = setTimeout(()=>setPose('lounge'),220)
-    }
-    move()
-    window.addEventListener('scroll',move,{passive:true})
-    media.addEventListener('change',move)
-    return ()=>{
-      clearTimeout(timer)
-      window.removeEventListener('scroll',move)
-      media.removeEventListener('change',move)
-    }
-  },[])
-  return <div aria-hidden="true" className={'marginTrack'+(reading?' readingTrack':'')}>
-    <div ref={rail}><Figure pose={pose}/></div>
-  </div>
 }

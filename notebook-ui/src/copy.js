@@ -1,27 +1,27 @@
-export const invitation = '你滚动，我跳'
+export const invitation = 'you scroll, I jump'
 export function characterLines(t) {
   if (t < 0.04)
     return [
-      '热个身。很明显吧。',
-      '从这儿看你还挺高。',
-      '再挪五个像素呗。',
+      'I’m stretching. Obviously.',
+      'Hi. You’re taller from here.',
+      'Five more pixels, please.',
     ]
   if (t < 0.2)
     return [
-      '落地成功。粘住了。',
-      '这胶带能站俩人吗？',
-      '这张桌子归我了。',
+      'I stuck the landing. Literally.',
+      'Is this tape rated for two?',
+      'This is my desk now.',
     ]
   if (t > 0.92)
     return [
-      '你到底了，我下班了。',
-      '走的时候帮我关个灯。',
-      '我在这儿占个座。',
+      'You made it. I’m off duty.',
+      'Please turn off the light upstairs.',
+      'I’m saving my place.',
     ]
   return [
-    '你刷网页，我练有氧。',
-    '过弯慢点儿！',
-    '早知道坐滚动条了。',
+    'You scroll. I do the cardio.',
+    'A little slower on the corners?',
+    'I should’ve taken the scrollbar.',
   ]
 }
 
@@ -36,26 +36,26 @@ export const revisions = {
   about: [
     'a goal',
     'an assist',
-    'My left knee disputes this edit.',
-    'Fine. We can ask the goalkeeper.',
+    '我的左膝对这次修改有异议。',
+    '行，咱们去问守门员。',
   ],
   archive: [
     'every Friday',
     'when I have a story',
-    'Which Friday? Excellent question.',
-    'The calendar seems relieved.',
+    '哪个星期五？好问题。',
+    '日历看起来松了口气。',
   ],
   write: [
     'the perfect title',
     'one honest sentence',
-    'I’ve been staring at this box too.',
-    'The title can wait.',
+    '我也盯着这框发了半天呆。',
+    '标题待会再想。',
   ],
   login: [
     'a backstage pass',
     'your account',
-    'No guest list. I checked.',
-    'The password is between you and Django.',
+    '我查过了，这儿没有嘉宾名单。',
+    '密码就你和 Django 知道。',
   ],
 }
 export const credits = {

@@ -144,3 +144,7 @@ export function inkFor(input) {
     limbs: [5, 11, 17, 23].map((pos, i) => stroke(p.slice(pos, pos + 6), i % 2 ? 1 : -1)),
   }
 }
+
+export function morphDrawing(from, to, k) {
+  return blend(art[from], art[to], ease(k))
+}
