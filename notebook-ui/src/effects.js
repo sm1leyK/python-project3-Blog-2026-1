@@ -1,7 +1,7 @@
 export const reduce = () => matchMedia('(prefers-reduced-motion:reduce)').matches
 export function point(e) {
   if (e.detail) return [e.clientX, e.clientY]
-  const r = e.target.getBoundingClientRect()
+  const r = (e.currentTarget instanceof Element ? e.currentTarget : e.target).getBoundingClientRect()
   return [r.x + r.width / 2, r.y + r.height / 2]
 }
 let timer
@@ -12,11 +12,13 @@ export function bubble(line, x = innerWidth / 2, y = 70) {
   n.className = 'quip'
   n.setAttribute('role', 'status')
   n.textContent = line
+  n.lang = /[\u3400-\u9fff]/.test(line) ? 'zh-CN' : 'en'
   document.body.append(n)
   n.style.left =
     Math.max(10, Math.min(x - n.offsetWidth / 2, innerWidth - 18 - n.offsetWidth)) + 'px'
-  n.style.top = (y < n.offsetHeight + 38 ? y + 26 : y - n.offsetHeight - 21) + 'px'
+  n.style.top = Math.max(8, Math.min(innerHeight - n.offsetHeight - 12, y < n.offsetHeight + 38 ? y + 26 : y - n.offsetHeight - 21)) + 'px'
   timer = setTimeout(() => n.remove(), 2400)
+  return n
 }
 const active = () => !reduce() && !document.querySelector('body.quiet,.focusReading')
 let count = 0,
@@ -33,7 +35,7 @@ export function onTap(e) {
   const [x, y] = point(e)
   if (e.target.closest('.logo')) {
     bubble(
-      ['这可是我亲手签的。', '那个点是眼睛。', '你刚刚戳到我眼睛了。'][count++ % 3],
+      (location.pathname === '/' ? ['I signed it myself.', 'That dot is an eye.', 'You just poked me in it.'] : ['这可是我亲手签的。', '那个点是眼睛。', '你刚刚戳到我眼睛了。'])[count++ % 3],
       x,
       y,
     )

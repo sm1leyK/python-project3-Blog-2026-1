@@ -133,7 +133,7 @@ export default function Drawing({ page, night }) {
             document.querySelector('.bio h1')?.getBoundingClientRect().bottom > e.clientY &&
             e.clientY > 90
           )
-            bubble('I only just learned to sign that.', e.clientX, e.clientY)
+            bubble(page === 'home' ? 'I only just learned to sign that.' : '这可是我刚学会的签名。', e.clientX, e.clientY)
         }}
         onPointerMove={draw}
         onPointerUp={finish}

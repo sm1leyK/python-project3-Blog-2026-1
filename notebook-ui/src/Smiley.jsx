@@ -2,7 +2,8 @@ import React, { useLayoutEffect, useRef } from 'react'
 import { routeFor, poseAt } from './walk'
 import { bubble, point } from './effects'
 
-import { inkFor, poseDrawing, tapDrawing } from './poses'
+import { inkFor, poseDrawing, tapDrawing, morphDrawing } from './poses'
+import { pageRoute, sceneFor, sceneDrawing } from './pageMotion'
 import { characterLines, invitation } from './copy'
 
 // Each limb is a separate pen stroke. The face can turn without rotating the page.
@@ -37,7 +38,8 @@ export function Figure({ pose = 'wave' }) {
     </svg>
   )
 }
-export function Walk() {
+export function Walk({ scene = 'home' }) {
+  const home = scene === 'home'
   const anchor = useRef(null)
   const walker = useRef(null)
   const count = useRef(0)
@@ -52,21 +54,40 @@ export function Walk() {
       end = page.querySelector('.pad')
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     let path,
+      compact = false,
       frame,
       tap = null,
-      cur = 0
+      cur = 0,
+      remark = null
     const face = person.querySelector('.face'),
       eyes = person.querySelector('.eyes'),
       grin = person.querySelector('.grin')
     const limbs = person.querySelectorAll('.limb')
     perform.current = (e) => {
       const variant = count.current++ % 3
-      bubble(characterLines(cur)[variant], ...point(e))
+      remark = bubble(home ? characterLines(cur)[variant] : sceneFor(scene).lines[variant], ...point(e))
       if (motion.matches) return
-      tap = { variant, started: performance.now() }
+      const offset = home ? 0 : ({issue:1,edit:2,login:1,profile:2,mine:2,signup:0,about:1}[scene.split("/")[0]] || 0)
+      tap = { variant: (variant + offset) % 3, started: performance.now() }
       if (!frame) frame = requestAnimationFrame(render)
     }
     function measure() {
+      if (!home) {
+        const box = slot.getBoundingClientRect()
+        compact = matchMedia('(max-width: 1149px)').matches
+        const gutter = document.documentElement.clientWidth - box.left - 20
+        const size = compact ? 52 : Math.min(104,Math.max(68,gutter * .42))
+        slot.style.setProperty("--resident-size", size + "px")
+        path = pageRoute(scene, {
+          size, compact,
+          width: Math.max(0, (compact ? box.width : gutter) - size),
+          height: Math.max(0, innerHeight - 156),
+          duration: document.documentElement.scrollHeight - innerHeight,
+        })
+        if (frame) cancelAnimationFrame(frame)
+        render()
+        return
+      }
       const box = slot.getBoundingClientRect(),
         card = note.getBoundingClientRect()
       const rows = shelf.getBoundingClientRect(),
@@ -89,7 +110,8 @@ export function Walk() {
       const { x, y, scale, lean, t, reach, fade } = poseAt(path, scrollY, motion.matches)
       cur = t
       if (motion.matches) tap = null
-      let drawing = poseDrawing(t),
+      const segment = home ? null : sceneDrawing(scene,t)
+      let drawing = home ? poseDrawing(t) : morphDrawing(segment.from,segment.to,segment.k),
         lift = 0,
         tilt = 0,
         streaks = reach / 36
@@ -97,11 +119,16 @@ export function Walk() {
         const k = Math.min(1, (performance.now() - tap.started) / 940)
         drawing = tapDrawing(drawing, tap.variant, k)
         const bounce = Math.sin(Math.PI * Math.max(0, Math.min(1, (k - 0.2) / 0.54)))
-        lift = bounce * (tap.variant === 1 ? 12 : 45)
+        lift = bounce * (!home && compact ? 7 : tap.variant === 1 ? 12 : 45)
         tilt = bounce * (tap.variant === 2 ? -19 : 9)
         streaks = bounce
         if (k < 1) frame = requestAnimationFrame(render)
         else tap = null
+      }
+      // Close the eyes while the reader is entering a password. Never read the field value.
+      if (!home && /^(login|signup)$/.test(scene) && document.activeElement?.matches('input[type=password]')) {
+        drawing = [...drawing]
+        drawing[3] = 0
       }
       const ink = inkFor(drawing)
       face.setAttribute('transform', ink.face)
@@ -127,21 +154,26 @@ export function Walk() {
       if (!frame) frame = requestAnimationFrame(render)
     }
     const observer = new ResizeObserver(measure)
-    for (const node of [slot, page, note, shelf, calendar, end, document.body]) observer.observe(node)
-    window.addEventListener('scroll', update, { passive: true })
+    for (const node of [slot, page, note, shelf, calendar, end, document.body].filter(Boolean)) observer.observe(node)
+    const scroll = () => { if (!home) remark?.remove(); update() }
+    window.addEventListener('scroll', scroll, { passive: true })
     window.addEventListener('resize', measure)
+    if (!home) { page.addEventListener('focusin', update); page.addEventListener('focusout', update) }
     motion.addEventListener('change', measure)
     measure()
     return () => {
       observer.disconnect()
-      window.removeEventListener('scroll', update)
+      if (!home) { page.removeEventListener('focusin', update); page.removeEventListener('focusout', update) }
+      window.removeEventListener('scroll', scroll)
+      remark?.remove()
       window.removeEventListener('resize', measure)
       motion.removeEventListener('change', measure)
       cancelAnimationFrame(frame)
     }
-  }, [])
+  }, [scene])
   return (
-    <div ref={anchor} className="walkSlot">
+    <div ref={anchor} className={home ? 'walkSlot' : 'pageWalk'} data-scene={scene}>
+      {home && <>
       <span className="invitation">
         {invitation}
         <svg
@@ -155,22 +187,23 @@ export function Walk() {
           <path d="M4 3 C-1 31 31 32 29 18 C27 8 5 36 52 36 L43 28 M52 36 L42 42" />
         </svg>
       </span>
+      </>}
       <button
         className="walker"
         ref={walker}
-        aria-label="Say hi to sm1leyK"
+        aria-label="Say hi to sm1leyK" data-silent
         onClick={(e) => perform.current?.(e)}
       >
         <Figure pose="lounge" />
       </button>
-      <svg className="ground" viewBox="0 0 164 13" fill="none" aria-hidden="true">
+      {home && <svg className="ground" viewBox="0 0 164 13" fill="none" aria-hidden="true">
         <path
           d="M4 6Q62 3 158 7M52 10Q81 9 120 10"
           stroke="currentColor"
           strokeLinecap="round"
           strokeWidth="2.1"
         />
-      </svg>
+      </svg>}
     </div>
   )
 }

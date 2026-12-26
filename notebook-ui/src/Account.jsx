@@ -32,9 +32,7 @@ export function AccountMenu() {
 export function AccountForm({signup}) {
   const [pose, change] = useState(boot.profile?.avatar || 'wave')
   return <section className="access">
-    <div className="poster"><Figure pose={signup ? 'airborne' : pose}/>
-      <span className="speech" lang="zh-CN">{signup ? '给你留了张白纸。' : '这个角度显腿长吗？'}</span>
-    </div>
+    {!signup && <div className="poster"><Figure pose={pose}/></div>}
     <form method="post" className="accessForm">
       <input type="hidden" name="csrfmiddlewaretoken" value={csrf}/>
       <h1>{signup ? 'Sign up' : 'Edit profile'}</h1>

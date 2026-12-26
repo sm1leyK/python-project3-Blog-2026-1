@@ -1,4 +1,3 @@
-import {MarginWalker} from "./Resident"
 import { AccountMenu, AccountForm } from './Account'
 import 'prosemirror-view/style/prosemirror.css'
 import { renderMarkdown } from './markdown'
@@ -445,9 +444,8 @@ function Scratchpad() {
 function About() {
   return (
     <section className="about">
-      <Figure />
       <h1>{authorName}</h1>
-      <span className="speech" lang="zh-CN">@{handle}</span>
+      <span className="speech">@{handle}</span>
       <p>
         I study AI at Shenzhen University. I keep a notebook for things that don’t fit in a commit
         message.
@@ -661,7 +659,7 @@ function Story({ post: summary }) {
             className="end"
             onClick={(e) =>
               bubble(
-                'You made it to the last line. I was saving it for you.',
+                '读到最后一行啦？我给你留的位置。',
                 ...point(e),
               )
             }
@@ -692,10 +690,6 @@ function Csrf() {
 function Login() {
   return (
     <section className="access">
-      <div className="poster">
-        <Figure pose="lounge" />
-        <span className="speech" lang="zh-CN">密码我不看。真的。</span>
-      </div>
       <form method="post" className="accessForm">
         <Csrf />
         <input type="hidden" name="next" value={loginNext} />
@@ -936,10 +930,10 @@ function App() {
     if (current && offset < 80) scrollBy(0, current.getBoundingClientRect().top - offset)
     bubble(
       ++flips.current % 4 === 0
-        ? 'I’ll leave the switch to you.'
+        ? (page === 'home' ? 'I’ll leave the switch to you.' : '开关交给你了。')
         : quiet
-          ? 'Pencils out.'
-          : 'Just the words. I’ll be quiet.',
+          ? (page === 'home' ? 'Pencils out.' : '铅笔拿出来！')
+          : (page === 'home' ? 'Just the words. I’ll be quiet.' : '好，我安静会儿。'),
       x,
       y,
     )
@@ -978,7 +972,7 @@ function App() {
       </a>
       <Header />
       <main className="wrap" key={page} id="content" tabIndex="-1">
-        {!quiet && (["issues","mine","new"].includes(page) || page.startsWith("edit/") || page.startsWith("issue/")) && <MarginWalker reading={page.startsWith("issue/")}/>}
+        {!quiet && page !== "home" && <Walk scene={page}/>}
         {page === 'signup' || page === 'profile' ? <AccountForm signup={page === 'signup'}/> : page === 'mine' ? <MyPosts/> : page === 'home' ? (
           <Home />
         ) : page === 'issues' ? (

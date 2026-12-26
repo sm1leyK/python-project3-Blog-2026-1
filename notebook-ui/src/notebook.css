@@ -373,18 +373,19 @@ main:has(.walkSlot) .activity + .pad {
 .popOut span {background:var(--paper);padding:8px 12px;border:1.5px solid currentColor;border-radius:14px 14px 2px 14px;box-shadow:2px 2px 0 currentColor;font:500 14px/1.55 system-ui;letter-spacing:0;text-align:left;white-space:normal}
 .popOut .smileInk {flex:none;width:48px;--sleep:0}
 .polish:has(.popOut) {z-index:3}
-.marginTrack {height:42px;margin-right:48px;position:relative;pointer-events:none}
-.marginTrack>div {width:48px;position:absolute;bottom:0}
-main:has(.focusReading) .marginTrack,.quiet .polish {display:none}
-.poster .speech:lang(zh) {font:500 16px/1.5 system-ui}
-.access:has(input[type=password]:focus) .poster .eyes {transform:scaleY(.1)}
-@media(min-width:1150px){
-  .readingTrack {position:sticky;top:6px;z-index:1}
-  .readingTrack>div {left:-50px!important;top:calc(var(--progress,0) * 75vh)}
-}
+.quiet .polish {display:none}
 @media(prefers-reduced-motion:no-preference){
   .popOut {animation:peek .38s cubic-bezier(.22,1.5,.45,1)}
   @keyframes peek {from{transform:scale(.05) rotate(12deg);opacity:0}}
-  .poster .smileInk,.about>.smileInk {animation:bob 4s ease-in-out infinite alternate}
-  @keyframes bob {to{translate:0 -5px;rotate:3deg}}
+}
+
+/* The mascot has its own rail. It cannot intercept article or form controls. */
+.pageWalk {position:sticky;top:10px;width:0;height:0;margin-left:calc(100% + 8px);z-index:6;pointer-events:none;--resident-size:70px}
+.pageWalk .walker {inset:auto;top:0;left:0;width:var(--resident-size);height:calc(var(--resident-size) * .875);pointer-events:auto}
+main:has(.focusReading) .pageWalk,.quiet .pageWalk {display:none}
+.quip:lang(zh) {font:500 15px/1.6 var(--sans);transform:rotate(-1deg)}
+@media(max-width:1149px) {
+  .pageWalk {top:0;width:100%;height:64px;margin:0;background:var(--paper);border-bottom:1px dashed var(--line);--resident-size:52px}
+  .pageWalk + :is(.editor,.archive,.story,.about,.access) {padding-top:18px}
+  main:has(.pageWalk):not(:has(.focusReading)) :is(.readerBar,.wordTools) {top:64px}
 }
