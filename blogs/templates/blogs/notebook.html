@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#faf7ee">
     <title>{% if post %}{{ post.title }} · {% endif %}sm1leyK · Blog (2026) #1</title>
     <link rel="icon" href="{% static 'blogs/notebook/bolt.svg' %}">
-    <link rel="stylesheet" href="{% static 'blogs/notebook/assets/notebook.css' %}?v=34">
+    <link rel="stylesheet" href="{% static 'blogs/notebook/assets/notebook.css' %}?v=40">
 </head>
 <body>
     <div id="root"></div>
@@ -27,12 +27,12 @@
                 <h1>{{ post.title }}</h1><p>{{ post.owner.username }}</p>{{ post.text|linebreaks }}
                 {% if post.owner == user %}<a href="{% url 'blogs:edit_post' post.pk %}">Edit Post</a>{% endif %}
             {% else %}
-                {% for p in notebook.posts %}<p><a href="{% url 'blogs:detail' p.id %}">{{ p.title }}</a></p>{% empty %}No posts yet.{% endfor %}
+                {% for p in notebook.posts %}<p><a href="{% url 'blogs:detail' p.id %}">{{ p.title }}</a> · {{ p.date }}</p>{% empty %}No posts yet.{% endfor %}
             {% endif %}
         </main>
     </noscript>
     {{ notebook|json_script:"notebook-data" }}
     <div hidden id="auth-data" data-next="{{ next }}" data-logout="{% url 'logout' %}">{% csrf_token %}</div>
-    <script type="module" src="{% static 'blogs/notebook/assets/notebook.js' %}?v=34"></script>
+    <script type="module" src="{% static 'blogs/notebook/assets/notebook.js' %}?v=40"></script>
 </body>
 </html>

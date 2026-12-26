@@ -1,3 +1,5 @@
+import { renderMarkdown } from './markdown'
+import { cached, remember } from './django'
 import IssueTape from './IssueTape'
 import Activity from './Activity'
 import { boot, route, url, csrf, logoutUrl, loginNext, draftKey } from './django'
@@ -110,10 +112,10 @@ function Header() {
           </Link>
         ))}
         {user ? (
-          <form method="post" action={logoutUrl}>
+          <><Link to="mine">My Posts</Link><form method="post" action={logoutUrl}>
             <Csrf />
             <button type="submit" title={'Log out · ' + user}>Log out</button>
-          </form>
+          </form></>
         ) : (
           <Link to="login" aria-current={page === 'login' ? 'page' : undefined}>
             Log in
@@ -224,7 +226,7 @@ function Meta({ post, author = false }) {
     <div className="meta">
       {author && <span>{post.author}</span>}
       <time>{dateText(post.date)}</time>
-      <span>{post.minutes} min read</span>
+      {post.full && <span>{post.minutes} min read</span>}
     </div>
   )
 }
@@ -341,7 +343,7 @@ function Home() {
               <p>Every notebook needs a first line.</p>
               <div className="featureBottom"><span>Write the first post <ArrowRight size={21}/></span></div>
             </div>
-            {!quiet && <Art art={1}/>}
+            {!quiet && <div className="blankPage"><Figure pose="nap" /></div>}
           </Link>
         ) : <Link className="featured" to={'issue/' + post.id}>
           <div className="featureText">
@@ -377,7 +379,7 @@ function Home() {
         )}
       </section>
       {!quiet && posts.length > 0 && <IssueTape posts={posts.slice(0, 7)} Link={Link} />}
-      <Shelf list={posts.slice(1, 5)} title="Recent Posts" home />
+      <Shelf list={posts.slice(1)} title="Earlier Posts" home />
       {!quiet && <Activity posts={posts} today={boot.today} Link={Link} />}
       {!quiet && <Scratchpad />}
     </>
@@ -460,10 +462,25 @@ function About() {
 }
 function Archive() {
   const { posts, query, setQuery, tag, setTag } = useBlog()
+  const [matches, setMatches] = useState([])
+  useEffect(() => {
+    setMatches([])
+    if (!query.trim()) return
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch('/posts/search/?q=' + encodeURIComponent(query.trim()), {signal: controller.signal})
+        if (response.ok) setMatches(await response.json())
+      } catch (e) {
+        if (!controller.signal.aborted) setMatches([])
+      }
+    }, 200)
+    return () => { clearTimeout(timer); controller.abort() }
+  }, [query])
   const results = posts.filter(
     (p) =>
       (tag === 'All' || tag === p.tag) &&
-      [p.title, p.author, p.body].join(' ').toLowerCase().includes(query.trim().toLowerCase()),
+      (matches.includes(p.id) || [p.title, p.author, p.tags, p.body].join(' ').toLowerCase().includes(query.trim().toLowerCase())),
   )
   return (
     <div className="archive">
@@ -484,7 +501,7 @@ function Archive() {
           <input
             type="search"
             aria-label="Search posts"
-            placeholder="Search the notebook"
+            placeholder="Title, text or tag" maxLength={160}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -550,7 +567,23 @@ function ReaderTools({ prose, focus, setFocus, size, setSize, quip }) {
     </div>
   )
 }
-function Story({ post }) {
+function Story({ post: summary }) {
+  const [loaded, setLoaded] = useState(() => summary && cached(summary.id))
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    if (!summary || loaded) return
+    const controller = new AbortController()
+    fetch('/posts/' + summary.id + '/body/', {signal: controller.signal})
+      .then(response => {
+        if (!response.ok) throw Error('Post unavailable')
+        return response.json()
+      })
+      .then(data => { if (!controller.signal.aborted) setLoaded(remember(data)) })
+      .catch(() => { if (!controller.signal.aborted) setFailed(true) })
+    return () => controller.abort()
+  }, [summary, loaded])
+  const post = loaded ? {...loaded, author:displayName(loaded.author),
+    minutes:Math.ceil((loaded.body.match(/[\u3400-\u9fff]|[\w'-]+/g)?.length || 1)/230)} : summary
   const prose = useRef()
   const [focus, setFocus] = useState(false)
   const [size, setSize] = useSaved('type', 0)
@@ -563,7 +596,9 @@ function Story({ post }) {
         <Link to="home">Back home</Link>
       </div>
     )
-  const next = posts[(posts.indexOf(post) + 1) % posts.length]
+  if (failed) return <p role="alert">Could not open this post. <a href={url('issue/' + post.id)}>Reload</a></p>
+  if (!loaded) return <p role="status">Opening the notebook…</p>
+  const next = posts[(posts.indexOf(summary) + 1) % posts.length]
   const back = from === 'issues' ? 'issues' : 'home'
   return (
     <article className={focus ? 'story focusReading' : 'story'}>
@@ -578,7 +613,9 @@ function Story({ post }) {
       </div>
       <div className="opening">
         <div className="storyIntro">
+          {boot.created && boot.current?.id === post.id && <div className="published" role="status"><Figure pose="airborne"/> Published</div>}
           <h1>{post.title}</h1>
+          {post.tags && <div className="labels">{post.tags.split(',').map(t => <span key={t}>#{t} </span>)}</div>}
           {post.lead && <p>{post.lead}</p>}
           <Meta post={post} author />
           {post.editable && <Link className="editIssue" to={'edit/' + post.id}><PenLine size={16}/> Edit Post</Link>}
@@ -600,17 +637,7 @@ function Story({ post }) {
       </div>
       <ReaderTools {...{ prose, focus, setFocus, size, setSize }} quip={!quiet && quip} />
       <div ref={prose} className="prose" style={{ '--step': size }}>
-        {post.body
-          .split(/\n\s*\n/)
-          .map((part, i) =>
-            part.startsWith('## ') ? (
-              <h2 key={i}>{part.slice(3)}</h2>
-            ) : part.startsWith('> ') ? (
-              <blockquote key={i}>{part.slice(2)}</blockquote>
-            ) : (
-              <p key={i}>{part}</p>
-            ),
-          )}
+        <div className="markdown" dangerouslySetInnerHTML={{__html: renderMarkdown(post.body)}} />
         {quiet || focus ? (
           <div className="end">The end.</div>
         ) : (
@@ -672,16 +699,48 @@ function Login() {
   )
 }
 
+function MyPosts() {
+  const dialog = useRef()
+  const [target, choose] = useState(null)
+  return <section className="archive personal">
+    <h1>My Posts</h1>
+    {boot.notice && <p role="status">{boot.notice}</p>}
+    {['Drafts', 'Published'].map((heading, index) => {
+      const rows = boot.mine.filter(p => p.draft === (index === 0))
+      return <section key={heading}><h2>{heading} · {rows.length}</h2>
+        {rows.map(p => <div className="myRow" key={p.id}>
+          <Art art={p.art}/>
+          <div><Link to={(p.draft ? 'edit/' : 'issue/') + p.id}>{p.title}</Link>
+            <small>{p.tag} · {dateText(p.date)}</small></div>
+          <Link to={'edit/' + p.id}>Edit</Link>
+          <button className="danger" onClick={() => {choose(p); dialog.current.showModal()}}>Delete</button>
+        </div>)}
+        {!rows.length && <p>{index ? 'Your first post starts here.' : 'No unfinished business.'}</p>}
+      </section>
+    })}
+    <dialog ref={dialog} aria-labelledby="deleteHeading">
+      <Figure pose="hang"/>
+      <h2 id="deleteHeading">Let this page go?</h2>
+      <p>“{target?.title}” will be permanently deleted.</p>
+      <form method="post" action={'/posts/' + target?.id + '/delete/'}>
+        <Csrf/><input type="hidden" name="confirm" value={target?.id || ''}/>
+        <button type="button" onClick={() => dialog.current.close()}>Keep it</button>
+        <button className="btn" type="submit">Delete post</button>
+      </form>
+    </dialog>
+  </section>
+}
+
 const deck = covers.map((_, i) => i)
 function Compose({editing}) {
   const { user } = useBlog()
-  const original = editing ? {title:editing.title, body:editing.body, art:editing.art} : {title:'', body:'', art:1}
+  const original = editing || {title:'', body:'', art:1, tag:'Notes', tags:''}
   const [draft, setDraft] = useState(() => {
     const initial = boot.unsaved || (editing ? original : read(draftKey, original)) || original
     return {...initial, art: deck.includes(initial.art) ? initial.art : original.art}
   })
   const [error, warn] = useState(boot.errors?.join(' ') || '')
-  const next = editing ? editing.id : Math.max(0,...boot.posts.map(p => p.id)) + 1
+  const next = editing?.id
   const sending = useRef(false)
   function shuffle() {
     const choices = deck.filter((n) => n !== draft.art)
@@ -721,7 +780,7 @@ function Compose({editing}) {
             />
           </label>
           <label>
-            Story
+            Story · Markdown
             <textarea
               rows="9"
               required
@@ -731,15 +790,24 @@ function Compose({editing}) {
               onChange={(e) => update('body', e.target.value)}
             />
           </label>
+          <div className="postFields">
+            <label>Category<select name="category" value={draft.tag || 'Notes'} onChange={e=>update('tag',e.target.value)}>
+              {boot.categories.map(t=><option key={t}>{t}</option>)}</select></label>
+            <label>Tags<input name="tags" value={draft.tags || ''} maxLength={100} placeholder="AI, campus" onChange={e=>update('tags',e.target.value)}/></label>
+          </div>
+          <details><summary>Preview Markdown</summary>
+            <div className="markdown" dangerouslySetInnerHTML={{__html:renderMarkdown(draft.body)}}/>
+          </details>
           <p>
-            {user ? 'By ' + displayName(user) + ' · ' : ''}{editing ? 'Only you can edit this post.' : 'Your draft stays on this device until you publish.'}
+            {user ? 'By ' + displayName(user) + ' · ' : ''}{editing ? 'Only you can edit this post.' : 'Save a private draft to continue on another device.'}
           </p>
           {error && <p role="alert">{error}</p>}
-          <button className="btn" data-fx="save">
+          <button className="btn" type="submit" name="action" value="publish" data-fx="save">
             <PenLine />
-            {editing ? 'Save changes' : 'Publish Post'}
+            {editing && !editing.draft ? 'Save changes' : 'Publish Post'}
           </button>
-          <Link className="minor" to={editing ? "issue/" + editing.id : "home"}>
+          {(!editing || editing.draft) && <button className="saveDraft" type="submit" name="action" value="draft">Save Draft</button>}
+          <Link className="minor" to={editing?.draft ? 'mine' : editing ? "issue/" + editing.id : "home"}>
             {editing ? "Cancel" : "Back home"}
           </Link>
         </div>
@@ -795,12 +863,12 @@ function App() {
   const { user, posts } = boot
   const [tag, setTag] = useState('All')
   const [query, setQuery] = useState('')
-  const post = posts.find((p) => 'issue/' + p.id === page || 'edit/' + p.id === page)
+  const post = page.startsWith('edit/') ? boot.current : posts.find((p) => 'issue/' + p.id === page || 'edit/' + p.id === page)
   const offsets = useRef({})
   const first = useRef(true)
   function go(p, source, pop = false) {
     // Only public reading routes transition in-place. Django checks every write route.
-    if (!p || /^(login|new|edit)/.test(p) || /^(login|new|edit)/.test(page)) {
+    if (!p || /^(login|new|edit|mine)/.test(p) || /^(login|new|edit|mine)/.test(page)) {
       if (pop) location.reload()
       else location.assign(url(p))
       return
@@ -826,7 +894,7 @@ function App() {
   useLayoutEffect(() => {
     document.title =
       (post?.title ||
-        { home: '', login: 'Log in', issues: 'Blog Archive', new: 'New Post', about: 'About' }[page] ||
+        { home: '', login: 'Log in', issues: 'Blog Archive', mine: 'My Posts', new: 'New Post', about: 'About' }[page] ||
         '') +
       (page === 'home' ? '' : ' · ') +
       siteTitle
@@ -901,7 +969,7 @@ function App() {
       </a>
       <Header />
       <main className="wrap" key={page} id="content" tabIndex="-1">
-        {page === 'home' ? (
+        {page === 'mine' ? <MyPosts/> : page === 'home' ? (
           <Home />
         ) : page === 'issues' ? (
           <Archive />
@@ -932,6 +1000,6 @@ function App() {
     </Context.Provider>
   )
 }
-if (boot.created) store(draftKey, null)
+if (boot.clearDraft) store(draftKey, null)
 window.addEventListener('pageshow', (event) => { if (event.persisted) location.reload() })
 createRoot(document.getElementById('root')).render(<App />)

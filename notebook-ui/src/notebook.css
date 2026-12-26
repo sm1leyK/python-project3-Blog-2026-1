@@ -265,3 +265,51 @@ main:has(.walkSlot) .activity + .pad {
 .squares button {
   touch-action: pan-x pan-y pinch-zoom;
 }
+
+/* Publishing tools share the notebook's ink, paper and handwriting. */
+.personal section {margin: 44px 0}
+.myRow {display:grid;grid-template-columns:72px minmax(0,1fr) auto auto;align-items:center;gap:18px;border-top:1px solid var(--line);padding:16px 0}
+.myRow .art,.myRow img {width:68px;height:64px;object-fit:contain}
+.myRow div a {font:600 21px var(--title);overflow-wrap:anywhere}
+.myRow small {display:block;color:var(--muted);margin-top:6px}
+.myRow>a,.saveDraft,.labels {color:var(--blue)}
+.danger {color:var(--red)}
+.personal dialog {background:var(--paper);color:var(--ink);width:min(90vw,440px);border:1px solid var(--line);padding:28px;border-radius:18px;overflow-wrap:anywhere}
+.personal dialog::backdrop {background:#17191e85}
+.personal dialog svg,.published svg {width:76px;display:block}
+.personal dialog form {display:flex;justify-content:space-between;gap:12px;align-items:center}
+.editor .inputs {min-width:0}
+.postFields {display:grid;grid-template-columns:1fr 1.3fr;gap:16px}
+.postFields select,.postFields input {display:block;width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:6px}
+.postFields label {min-width:0}
+.inputs details {margin:16px 0;overflow-wrap:anywhere}
+.inputs summary {cursor:pointer;color:var(--blue)}
+.saveDraft {margin:10px 14px;font-weight:600}
+.markdown {overflow-wrap:anywhere;line-height:1.85}
+.markdown a {color:var(--blue);text-decoration:underline}
+.markdown pre {overflow:auto;padding:18px;background:#19212c;color:#f6f4ea;border-radius:12px;line-height:1.55;white-space:pre}
+.markdown code {font-size:.88em}
+.markdown :not(pre)>code {background:var(--card);padding:.15em .32em}
+.markdown .hljs-keyword,.markdown .hljs-built_in {color:#ffac9a}
+.markdown .hljs-string,.markdown .hljs-title {color:#a5e2bb}
+.markdown .hljs-comment {color:#b4bdce}
+.markdown table {display:block;overflow:auto}
+.markdown td,.markdown th {border-bottom:1px solid var(--line);padding:6px}
+.published {display:inline-flex;align-items:center;gap:8px;font:700 25px var(--hand);color:var(--blue);border:2px solid;padding:3px 12px;transform:rotate(-4deg);border-radius:6px}
+.published svg {width:38px}
+.blankPage {width:150px;align-self:center;justify-self:center}
+.readerBar span {clip-path:polygon(0 15%,76% 0,100% 36%,94% 75%,10% 100%,0 80%);height:4px}
+.tools,.topics {flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){body:not(.quiet) .published{animation:stamp .4s ease-out}}
+@keyframes stamp {from{opacity:0;transform:scale(1.5) rotate(-14deg)}65%{transform:scale(.91) rotate(-3deg)}}
+@media(max-width:650px){
+ .myRow {grid-template-columns: minmax(0,1fr) auto auto;gap:10px;font-size:15px}
+ .myRow > :first-child {display:none}
+ .myRow div a {font-size:17px}
+ .postFields {grid-template-columns:1fr}
+ .blankPage {width:96px}
+ .personal dialog {padding:18px}
+ .personal dialog button,.saveDraft,.myRow button {min-height:44px}
+}
+.markdown {white-space:normal}
+@media(max-width:650px){.inputs .minor {display:block;width:fit-content;margin:12px 0;white-space:nowrap}}
