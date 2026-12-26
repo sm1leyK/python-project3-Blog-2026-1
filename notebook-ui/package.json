@@ -2,7 +2,7 @@
   "name": "blog-2026-issue-1",
   "private": true,
   "type": "module",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

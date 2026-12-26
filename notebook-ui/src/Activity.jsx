@@ -35,7 +35,7 @@ export default function Activity({ posts, Link, today = localDay() }) {
       <div className="sectionHead">
         <h2 id="activity-title">Writing activity</h2>
         <span>
-          {plural(count, 'issue')} · {plural(active, 'day')}
+          {plural(count, 'post')} · {plural(active, 'day')}
         </span>
       </div>
       <div className="calendarBody">
@@ -55,17 +55,17 @@ export default function Activity({ posts, Link, today = localDay() }) {
           <div
             className="squares"
             role="group"
-            aria-label="Issues by day. Use the arrow keys to explore."
+            aria-label="Posts by day. Use the arrow keys to explore."
           >
             {days.map(({ key, items }, i) => (
               <button
                 type="button"
                 key={key}
                 data-level={Math.min(4, items.length)}
-                aria-label={dateText(key) + ', ' + plural(items.length, 'issue')}
+                aria-label={dateText(key) + ', ' + plural(items.length, 'post')}
                 aria-pressed={picked === i}
                 tabIndex={i === picked ? 0 : -1}
-                title={dateText(key) + ' · ' + plural(items.length, 'issue')}
+                title={dateText(key) + ' · ' + plural(items.length, 'post')}
                 onKeyDown={(e) => move(e, i)}
                 onFocus={() => {
                   pick(i)
@@ -81,7 +81,7 @@ export default function Activity({ posts, Link, today = localDay() }) {
       <div className="calendarFoot">
         <span>
           <time dateTime={day.key}>{dateText(day.key)}</time> ·{' '}
-          {plural(day.items.length, 'issue')}
+          {plural(day.items.length, 'post')}
         </span>
         <div className="scale" aria-hidden="true">
           Less{' '}

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { activityFor, localDay } from '../src/activity.js'
 
-test('One day can contain several issues and link to each one', () => {
+test('One day can contain several posts and link to each one', () => {
   const recent = [
     { id: 3, date: '2026-12-22' },
     { id: 2, date: '2026-12-22' },
@@ -30,7 +30,7 @@ test('Dates are local publication days, including around midnight', () => {
   assert.equal(localDay(new Date(2026, 11, 22, 0, 2)), '2026-12-22')
   assert.equal(localDay(new Date(2026, 11, 22, 23, 59)), '2026-12-22')
 })
-test('A new issue lights today without changing the seven original days', () => {
+test('A new post lights today without changing the seven original days', () => {
   const posts = ['12-19', '12-14', '12-08', '11-30', '11-23', '11-16', '11-09'].map((d) => ({
     date: '2026-' + d,
   }))

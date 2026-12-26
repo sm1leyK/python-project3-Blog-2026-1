@@ -51,9 +51,9 @@ export default function IssueTape({ posts, Link }) {
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
   }, [paused, resting, focused, reduced, inView])
-  const label = paused ? 'Play issue ticker' : 'Pause issue ticker'
+  const label = paused ? 'Play post ticker' : 'Pause post ticker'
   return (
-    <aside className="issueTape" aria-label="Issue ticker" data-silent="">
+    <aside className="issueTape" aria-label="Post ticker" data-silent="">
       <div className="strip">
         {!reduced && (
           <button
