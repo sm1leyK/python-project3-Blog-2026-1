@@ -1,3 +1,4 @@
+import {Polish} from "./Resident"
 import React, { useLayoutEffect, useRef, useState } from 'react'
 import { EditorView } from 'prosemirror-view'
 import { EditorState } from 'prosemirror-state'
@@ -96,6 +97,7 @@ export default function StoryEditor({value, onChange}) {
           run(view.state,view.dispatch,view)
           view.focus()
         }}><Icon size={17}/></button>)}
+      <Polish/>
     </div>
     <div ref={mount} className="writingSurface"/>
     <input type="hidden" name="text" value={value}/>

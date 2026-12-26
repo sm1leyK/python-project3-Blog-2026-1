@@ -1,3 +1,4 @@
+import {MarginWalker} from "./Resident"
 import { AccountMenu, AccountForm } from './Account'
 import 'prosemirror-view/style/prosemirror.css'
 import { renderMarkdown } from './markdown'
@@ -446,7 +447,7 @@ function About() {
     <section className="about">
       <Figure />
       <h1>{authorName}</h1>
-      <span className="speech">@{handle}</span>
+      <span className="speech" lang="zh-CN">@{handle}</span>
       <p>
         I study AI at Shenzhen University. I keep a notebook for things that don’t fit in a commit
         message.
@@ -693,7 +694,7 @@ function Login() {
     <section className="access">
       <div className="poster">
         <Figure pose="lounge" />
-        <span className="speech">I’ll hold your place.</span>
+        <span className="speech" lang="zh-CN">密码我不看。真的。</span>
       </div>
       <form method="post" className="accessForm">
         <Csrf />
@@ -977,6 +978,7 @@ function App() {
       </a>
       <Header />
       <main className="wrap" key={page} id="content" tabIndex="-1">
+        {!quiet && (["issues","mine","new"].includes(page) || page.startsWith("edit/") || page.startsWith("issue/")) && <MarginWalker reading={page.startsWith("issue/")}/>}
         {page === 'signup' || page === 'profile' ? <AccountForm signup={page === 'signup'}/> : page === 'mine' ? <MyPosts/> : page === 'home' ? (
           <Home />
         ) : page === 'issues' ? (

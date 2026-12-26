@@ -1,27 +1,27 @@
-export const invitation = 'you scroll, I jump'
+export const invitation = '你滚动，我跳'
 export function characterLines(t) {
   if (t < 0.04)
     return [
-      'I’m stretching. Obviously.',
-      'Hi. You’re taller from here.',
-      'Five more pixels, please.',
+      '热个身。很明显吧。',
+      '从这儿看你还挺高。',
+      '再挪五个像素呗。',
     ]
   if (t < 0.2)
     return [
-      'I stuck the landing. Literally.',
-      'Is this tape rated for two?',
-      'This is my desk now.',
+      '落地成功。粘住了。',
+      '这胶带能站俩人吗？',
+      '这张桌子归我了。',
     ]
   if (t > 0.92)
     return [
-      'You made it. I’m off duty.',
-      'Please turn off the light upstairs.',
-      'I’m saving my place.',
+      '你到底了，我下班了。',
+      '走的时候帮我关个灯。',
+      '我在这儿占个座。',
     ]
   return [
-    'You scroll. I do the cardio.',
-    'A little slower on the corners?',
-    'I should’ve taken the scrollbar.',
+    '你刷网页，我练有氧。',
+    '过弯慢点儿！',
+    '早知道坐滚动条了。',
   ]
 }
 

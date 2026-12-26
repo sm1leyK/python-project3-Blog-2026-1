@@ -1,17 +1,17 @@
 const topical = [
-  [/足球|球场|football|soccer|pitch/i, 'VAR is reviewing that sentence.'],
-  [/作业|截止|期末|deadline|exam/i, 'We could be studying right now.'],
-  [/代码|bug|code|python|django/i, 'That bug is a recurring character.'],
-  [/旅行|车站|travel|train/i, 'I packed three commas and no map.'],
-  [/音乐|歌|music|album/i, 'We’re on the bonus track now.'],
+  [/足球|球场|football|soccer|pitch/i, '这句话，VAR 还在看。'],
+  [/作业|截止|期末|deadline|exam/i, '咱俩现在本来该复习的。'],
+  [/代码|bug|code|python|django/i, '这个 bug 怎么又来客串了？'],
+  [/旅行|车站|travel|train/i, '我带了三个逗号，没带地图。'],
+  [/音乐|歌|music|album/i, '听到隐藏曲目了。'],
 ]
 const turns = new Map()
 export function aside(post) {
   const choices = [
     topical.find(([test]) => test.test(post.title + ' ' + post.body))?.[1] ||
-      'This sentence was not in the budget.',
-    'I read the draft. This is better.',
-    'My editor says this is my last interruption.',
+      '这句超预算了。',
+    '初稿我看过，这版好点。',
+    '编辑说我只能再插这一次嘴。',
   ]
   const index = turns.get(post.id) || 0
   turns.set(post.id, index + 1)
