@@ -6,13 +6,13 @@
 
 ![访客首页与最新文章](docs/home.jpg)
 
-## V4.1 · 账号与创作
+## V4.2 · 账号与创作
 
-- 在导航栏或登录页选择 **Sign up**，填写用户名、密码与确认密码。注册成功自动登录并进入个人资料页。演示账号及站点署名保留给原作者。
+- 在导航栏选择 **Log in**，再从表单下方选择 **Sign up**，填写用户名、密码与确认密码。注册成功自动登录并进入个人资料页。演示账号及站点署名保留给原作者。
 - 点击头像 → **Edit profile** 可修改昵称、简介和六种预设手绘头像。昵称、账号名和简介会在文章详情公开。编辑权限始终绑定账号主键。
 - 点击头像 → **My Posts** 查看文章总数、发布数和草稿数。手机端先展开右上角菜单。
 - 首页的分类和标签可以直接点击。Blog 页显示各分类的公开文章数，可继续按标签或关键词缩小范围。未设置标签的旧文章可在编辑器中自行补充。
-- New Post 与 Edit Post 的格式工具栏可以为选区添加标题、粗体、斜体、列表、引用、代码块和链接。Live preview 会随正文同步刷新。新导入的三篇示例文章自带标签，升级不会重写已有文章。
+- New Post 与 Edit Post 的格式工具栏可以为选区添加标题、粗体、斜体、列表、引用、代码块和链接。直接在正文中排版，支持 Ctrl 或 Command 搭配 B、I、Z。存储仍使用 Markdown，粘贴采用纯文本。新导入的三篇示例文章自带标签，升级不会重写已有文章。
 
 ## 从零运行
 
@@ -67,7 +67,7 @@ $env:DJANGO_SECRET_KEY = & $py -c "import secrets; print(secrets.token_urlsafe(4
 
 1. 退出登录，查看首页最新文章和 Earlier Posts，核对标题和日期。点开封面、调整字号、进入 Focus。切换 Boring Mode 可收起装饰。发文日历按上海日期统计，三篇同日发布点亮同一格。
 2. 在 Blog 中选分类，搜索标题、标签或正文。未登录点击 New Post 会先进入登录页。
-3. 以作者登录，在 New Post 选择封面、分类，填写标签和正文。Live preview 支持标题、强调、列表、引用、链接及代码高亮。Save Draft 后可在 My Posts 继续编辑。草稿和正式文章均要求非空标题与正文。
+3. 以作者登录，在 New Post 选择封面、分类，填写标签和正文。在正文里直接设置标题、强调、列表、引用和链接，代码块发布后可高亮。Save Draft 后可在 My Posts 继续编辑。草稿和正式文章均要求非空标题与正文。
 4. 点击 Publish Post，记下详情地址和文章数。编辑标题、保存、刷新，核对地址和数量保持不变。
 5. 在另一个浏览器会话用 demo-reader 登录，直接打开该文章的编辑地址 `/posts/<id>/edit/`，应得到 HTTP 403。回到作者窗口确认标题未变。
 6. 在 My Posts 选 Delete，先用 Keep it 取消，再对临时文章确认删除。删除会永久移除该条记录。未知文章地址返回 404。
@@ -123,4 +123,4 @@ npm run build
 
 ## 设计与致谢
 
-个人签名与笑脸来自作者手绘。手帐交互参考 [Oluwatobi Salawu](https://oluwatobisalawu.com/) 的滚动叙事。作者确定选题、交互方向和文章内容，使用 ChatGPT / Codex 辅助原型、文案整理、实现、测试及文档。前端使用 React、Vite、Lucide、markdown-it、highlight.js，字体采用 DM Sans、Lora、Caveat。相关许可见 [licenses](notebook-ui/public/licenses/)。
+个人签名与笑脸来自作者手绘。手帐交互参考 [Oluwatobi Salawu](https://oluwatobisalawu.com/) 的滚动叙事。作者确定选题、交互方向和文章内容，使用 ChatGPT / Codex 辅助原型、文案整理、实现、测试及文档。前端使用 React、Vite、ProseMirror、Lucide、markdown-it、highlight.js，字体采用 DM Sans、Lora、Caveat。相关许可见 [licenses](notebook-ui/public/licenses/)。

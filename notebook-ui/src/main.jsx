@@ -1,5 +1,5 @@
 import { AccountMenu, AccountForm } from './Account'
-import Toolbar from './Toolbar'
+import 'prosemirror-view/style/prosemirror.css'
 import { renderMarkdown } from './markdown'
 import { cached, remember } from './django'
 import IssueTape from './IssueTape'
@@ -116,7 +116,7 @@ function Header() {
         {user ? (
           <AccountMenu/>
         ) : (
-          <><Link to="login">Log in</Link><Link to="signup">Sign up</Link></>
+          <Link to="login">Log in</Link>
         )}
       </nav>
       <div className="actions">
@@ -708,7 +708,10 @@ function Login() {
         </label>
         {boot.errors && <p role="alert">{boot.errors.join(' ')}</p>}
         <button className="btn" data-fx="login"><UserRound /> Log in</button>
-        <Link className="minor" to="signup">Sign up</Link>
+        <div className="joinLine">
+          {boot.errors?.length ? "Check your details. No account yet? " : "Don’t have an account? "}
+          <Link to="signup">Sign up</Link>
+        </div>
       </form>
     </section>
   )
@@ -747,9 +750,9 @@ function MyPosts() {
   </section>
 }
 
+import StoryEditor from './Toolbar'
 const deck = covers.map((_, i) => i)
 function Compose({editing}) {
-  const input = useRef()
   const { user } = useBlog()
   const original = editing || {title:'', body:'', art:1, tag:'Notes', tags:''}
   const [draft, setDraft] = useState(() => {
@@ -796,16 +799,8 @@ function Compose({editing}) {
               onChange={(e) => update('title', e.target.value)}
             />
           </label>
-          <label htmlFor="story">Story · Markdown</label>
-          <Toolbar input={input} update={update}/>
-          <textarea id="story" ref={input}
-              rows="9"
-              required
-              name="text"
-              placeholder="Write what happened. A blank line starts a new paragraph."
-              value={draft.body}
-              onChange={(e) => update('body', e.target.value)}
-            />
+          <strong>Story</strong>
+          <StoryEditor value={draft.body} onChange={body=>update('body',body)}/>
           <div className="postFields">
             <label>Category<select name="category" value={draft.tag || 'Notes'} onChange={e=>update('tag',e.target.value)}>
               {boot.categories.map(t=><option key={t}>{t}</option>)}</select></label>
@@ -859,10 +854,6 @@ function Compose({editing}) {
               </button>
             ))}
           </div>
-          <section className="livePreview">
-            <h3>Live preview</h3>
-            <div className="markdown" dangerouslySetInnerHTML={{__html:renderMarkdown(draft.body || 'Your story will appear here.')}}/>
-          </section>
         </fieldset>
       </form>
     </section>

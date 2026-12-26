@@ -316,7 +316,7 @@ main:has(.walkSlot) .activity + .pad {
 
 /* Author controls */
 .accountMenu {position:relative}
-.accountMenu summary,.avatarList,.formatBar,.authorNote,.pillRow {display:flex;align-items:center;gap:8px}
+.accountMenu summary,.avatarList,.authorNote,.pillRow {display:flex;align-items:center;gap:8px}
 .accountMenu summary {cursor:pointer;list-style:none;color:var(--blue)}
 .accountMenu summary::-webkit-details-marker {display:none}
 .accountMenu summary svg,.authorNote svg {width:40px;height:40px;padding:4px;border:1px solid var(--line);border-radius:50%;flex-shrink:0}
@@ -336,16 +336,28 @@ main:has(.walkSlot) .activity + .pad {
 .shelfItem .entry {border:0}
 .shelfItem .pillRow {margin:0 0 14px 158px}
 .latest .pillRow {margin-top:18px}
-.formatBar {flex-wrap:wrap;gap:5px;margin:8px 0}
-.formatBar button {border:1px solid var(--line);border-radius:7px;font:600 15px var(--sans);padding:7px;min-width:34px}
-.formatBar button:hover {background:var(--card)}
-.livePreview {margin:25px 0;padding:16px;border:1px dashed var(--line);border-radius:12px;max-height:380px;overflow:auto}
-.livePreview h3 {font:600 16px var(--sans);color:var(--blue)}
-.livePreview .markdown {font:17px/1.7 var(--title)}
-.livePreview .markdown a {color:var(--blue)}
 @media(max-width:840px){
  .accountMenu>div {position:static;width:100%;box-shadow:none;border:0;padding:12px 0}
  nav.open {width:200px;max-height:75vh;overflow:auto}
  .shelfItem .pillRow {margin-left:0}
- .formatBar button {min-height:40px}
 }
+.joinLine {margin-top:22px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:16px}
+.joinLine a {color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.accessForm [role=alert] {font-size:16px}
+.storyPaper {background:var(--paper);border:1px solid var(--line);border-radius:12px;margin:8px 0 22px}
+.storyPaper:focus-within {border-color:var(--blue)}
+.wordTools {display:flex;flex-wrap:wrap;gap:2px;padding:7px;border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:2;border-radius:12px 12px 0 0}
+.wordTools button {width:34px;height:36px;display:grid;place-items:center;border-radius:6px}
+.wordTools button:hover {background:var(--card)}
+.wordTools button[aria-pressed=true] {background:var(--blue);color:var(--paper)}
+.wordTools button:disabled {opacity:.35;cursor:default}
+.writingSurface .ProseMirror {min-height:300px;padding:18px;font:18px/1.75 var(--title);outline:none;overflow-wrap:anywhere}
+.writingSurface .ProseMirror p {font:inherit;color:inherit;margin:0 0 .8em}
+.writingSurface .ProseMirror h2 {font:700 1.45em/1.4 var(--sans);margin:.5em 0}
+.writingSurface blockquote {border-left:3px solid var(--blue);padding-left:16px;margin:12px 0;font-style:italic}
+.writingSurface pre {background:#202633;color:white;border-radius:8px;padding:14px;white-space:pre-wrap}
+.writingSurface a {color:var(--blue);text-decoration:underline}
+.writingSurface ul,.writingSurface ol {padding-left:1.6em;list-style:revert}
+.writingSurface li {list-style:inherit}
+.writingSurface .ProseMirror>p:only-child:has(>br:only-child):before {content:'Start writing…';pointer-events:none;color:var(--muted);position:absolute}
+@media(max-width:520px){.wordTools button{width:18%;height:40px}}
