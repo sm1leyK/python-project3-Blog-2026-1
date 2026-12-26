@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from .seed_blog import AUTHORS, import_plan
+from .seed_blog import AUTHORS, DEMO_TAGS, import_plan
 
 
 class Command(BaseCommand):
@@ -32,7 +32,7 @@ class Command(BaseCommand):
                 for title, text, cover in pending:
                     BlogPost.objects.create(
                         owner=User.objects.get(username=writer), title=title, text=text,
-                        cover=cover, category="Projects" if cover == 6 else "Thoughts",
+                        cover=cover, tags=DEMO_TAGS[cover], category="Projects" if cover == 6 else "Thoughts",
                     )
         for name, info in credentials:
             self.stdout.write(f"{name}  {info}")

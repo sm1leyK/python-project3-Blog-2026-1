@@ -77,6 +77,7 @@ POSTS = (
         6,  # Hello world
     ),
 )
+DEMO_TAGS = {7: "选择,成长", 4: "思考,成长", 6: "Django,设计"}
 AUTHORS = ("sm1ley-test", "sm1ley")
 TITLES = tuple(title for title, _, _ in POSTS)
 
@@ -165,5 +166,5 @@ class Command(BaseCommand):
                     # No hardcoded password / staff permissions. Use changepassword to enable login.
                     author = User.objects.create_user(username=AUTHORS[-1])
                 for title, body, cover in pending:
-                    BlogPost.objects.create(owner=author, title=title, text=body, cover=cover, category="Projects" if cover == 6 else "Thoughts")
+                    BlogPost.objects.create(owner=author, title=title, text=body, cover=cover, tags=DEMO_TAGS[cover], category="Projects" if cover == 6 else "Thoughts")
         self.stdout.write(self.style.SUCCESS(f"Imported {len(pending)} posts; deleted {len(selected)} selected test posts."))

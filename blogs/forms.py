@@ -1,6 +1,8 @@
 from django import forms
 
-from .models import BlogPost
+from django.contrib.auth.forms import UserCreationForm
+
+from .models import BlogPost, Profile
 
 
 class BlogPostForm(forms.ModelForm):
@@ -20,3 +22,17 @@ class BlogPostForm(forms.ModelForm):
     def clean_tags(self):
         tags = self.cleaned_data["tags"].replace("，", ",").split(",")
         return ",".join(dict.fromkeys(tag.strip() for tag in tags if tag.strip()))
+
+
+class SignupForm(UserCreationForm):
+    def clean_username(self):
+        name = super().clean_username()
+        if name and name.casefold() in {"sm1ley", "sm1leyk", "sm1ley-test", "demo-reader"}:
+            raise forms.ValidationError("This name is reserved for the notebook.")
+        return name
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ["nickname", "bio", "avatar"]

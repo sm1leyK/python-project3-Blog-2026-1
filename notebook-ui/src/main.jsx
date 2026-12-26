@@ -1,3 +1,5 @@
+import { AccountMenu, AccountForm } from './Account'
+import Toolbar from './Toolbar'
 import { renderMarkdown } from './markdown'
 import { cached, remember } from './django'
 import IssueTape from './IssueTape'
@@ -112,14 +114,9 @@ function Header() {
           </Link>
         ))}
         {user ? (
-          <><Link to="mine">My Posts</Link><form method="post" action={logoutUrl}>
-            <Csrf />
-            <button type="submit" title={'Log out · ' + user}>Log out</button>
-          </form></>
+          <AccountMenu/>
         ) : (
-          <Link to="login" aria-current={page === 'login' ? 'page' : undefined}>
-            Log in
-          </Link>
+          <><Link to="login">Log in</Link><Link to="signup">Sign up</Link></>
         )}
       </nav>
       <div className="actions">
@@ -230,6 +227,12 @@ function Meta({ post, author = false }) {
     </div>
   )
 }
+function Labels({post}) {
+  return <div className="pillRow">
+    <a href={'/issues/?category='+encodeURIComponent(post.tag)}>{post.tag}</a>
+    {post.tags.split(',').filter(Boolean).map(t=><a key={t} href={'/issues/?tag='+encodeURIComponent(t)}>#{t}</a>)}
+  </div>
+}
 function Shelf({ list, title, home }) {
   const { quiet } = useBlog()
   return (
@@ -243,13 +246,13 @@ function Shelf({ list, title, home }) {
         )}
       </div>
       {list.map((p) => (
-        <Link className="entry" key={p.id} to={'issue/' + p.id}>
+        <div className="shelfItem" key={p.id}><Link className="entry" to={'issue/' + p.id}>
           <span className="num">{number(p.id)}</span>
           {!quiet && <Art art={p.art} />}
           <h3>{p.title}</h3>
           <time>{dateText(p.date)}</time>
           <ArrowUpRight className="jump" size={20} />
-        </Link>
+        </Link><Labels post={p}/></div>
       ))}
       {!list.length && <p>{home ? 'No earlier posts yet.' : 'Nothing here yet. Try a shorter search or pick All.'}</p>}
     </section>
@@ -361,6 +364,7 @@ function Home() {
           </div>
           {!quiet && <Art art={post.art} />}
         </Link>}
+        {post && <Labels post={post}/>}
         {!quiet && (
           <button
             className="tape"
@@ -462,6 +466,8 @@ function About() {
 }
 function Archive() {
   const { posts, query, setQuery, tag, setTag } = useBlog()
+  const [keyword, setKeyword] = useState(() => new URLSearchParams(location.search).get('tag') || '')
+  const keywords = [...new Set(posts.flatMap(p => p.tags.split(',')).filter(Boolean))]
   const [matches, setMatches] = useState([])
   useEffect(() => {
     setMatches([])
@@ -479,7 +485,7 @@ function Archive() {
   }, [query])
   const results = posts.filter(
     (p) =>
-      (tag === 'All' || tag === p.tag) &&
+      (tag === 'All' || tag === p.tag) && (!keyword || p.tags.split(',').includes(keyword)) &&
       (matches.includes(p.id) || [p.title, p.author, p.tags, p.body].join(' ').toLowerCase().includes(query.trim().toLowerCase())),
   )
   return (
@@ -490,9 +496,9 @@ function Archive() {
       </p>
       <div className="tools">
         <div className="topics">
-          {['All', ...new Set(posts.map((p) => p.tag))].map((t) => (
-            <button key={t} onClick={() => setTag(t)} aria-pressed={t === tag}>
-              {t}
+          {['All', ...boot.categories].map((t) => (
+            <button key={t} onClick={() => {setTag(t);setKeyword('');history.replaceState(null,'', t==='All' ? '/issues/' : '/issues/?category='+encodeURIComponent(t))}} aria-pressed={t === tag}>
+              {t} · {posts.filter(p => t === 'All' || p.tag === t).length}
             </button>
           ))}
         </div>
@@ -506,6 +512,14 @@ function Archive() {
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
+      </div>
+      <div className="pillRow">
+        {keywords.map(k => <button key={k} aria-pressed={keyword===k} onClick={()=>{
+          const next = keyword===k ? '' : k
+          setKeyword(next)
+          history.replaceState(null,'','/issues/?'+new URLSearchParams({category:tag,tag:next}))
+        }}>#{k}</button>)}
+        {keyword && <a href="/issues/">Clear #{keyword} ×</a>}
       </div>
       <Shelf
         title={results.length + ' ' + (results.length === 1 ? 'post' : 'posts')}
@@ -582,7 +596,7 @@ function Story({ post: summary }) {
       .catch(() => { if (!controller.signal.aborted) setFailed(true) })
     return () => controller.abort()
   }, [summary, loaded])
-  const post = loaded ? {...loaded, author:displayName(loaded.author),
+  const post = loaded ? {...loaded, author:loaded.nickname || displayName(loaded.author),
     minutes:Math.ceil((loaded.body.match(/[\u3400-\u9fff]|[\w'-]+/g)?.length || 1)/230)} : summary
   const prose = useRef()
   const [focus, setFocus] = useState(false)
@@ -615,9 +629,10 @@ function Story({ post: summary }) {
         <div className="storyIntro">
           {boot.created && boot.current?.id === post.id && <div className="published" role="status"><Figure pose="airborne"/> Published</div>}
           <h1>{post.title}</h1>
-          {post.tags && <div className="labels">{post.tags.split(',').map(t => <span key={t}>#{t} </span>)}</div>}
+          <Labels post={post}/>
           {post.lead && <p>{post.lead}</p>}
           <Meta post={post} author />
+          <div className="authorNote"><Figure pose={post.profile.avatar}/><span>@{loaded.author}{post.profile.bio && ' · ' + post.profile.bio}</span></div>
           {post.editable && <Link className="editIssue" to={'edit/' + post.id}><PenLine size={16}/> Edit Post</Link>}
         </div>
         {!quiet && (
@@ -693,7 +708,7 @@ function Login() {
         </label>
         {boot.errors && <p role="alert">{boot.errors.join(' ')}</p>}
         <button className="btn" data-fx="login"><UserRound /> Log in</button>
-        <Link className="minor" to="home">Back to home</Link>
+        <Link className="minor" to="signup">Sign up</Link>
       </form>
     </section>
   )
@@ -704,6 +719,7 @@ function MyPosts() {
   const [target, choose] = useState(null)
   return <section className="archive personal">
     <h1>My Posts</h1>
+    <div className="summaryLine">{boot.mine.length} total · {boot.mine.filter(p=>!p.draft).length} published · {boot.mine.filter(p=>p.draft).length} drafts</div>
     {boot.notice && <p role="status">{boot.notice}</p>}
     {['Drafts', 'Published'].map((heading, index) => {
       const rows = boot.mine.filter(p => p.draft === (index === 0))
@@ -733,6 +749,7 @@ function MyPosts() {
 
 const deck = covers.map((_, i) => i)
 function Compose({editing}) {
+  const input = useRef()
   const { user } = useBlog()
   const original = editing || {title:'', body:'', art:1, tag:'Notes', tags:''}
   const [draft, setDraft] = useState(() => {
@@ -779,9 +796,9 @@ function Compose({editing}) {
               onChange={(e) => update('title', e.target.value)}
             />
           </label>
-          <label>
-            Story · Markdown
-            <textarea
+          <label htmlFor="story">Story · Markdown</label>
+          <Toolbar input={input} update={update}/>
+          <textarea id="story" ref={input}
               rows="9"
               required
               name="text"
@@ -789,15 +806,11 @@ function Compose({editing}) {
               value={draft.body}
               onChange={(e) => update('body', e.target.value)}
             />
-          </label>
           <div className="postFields">
             <label>Category<select name="category" value={draft.tag || 'Notes'} onChange={e=>update('tag',e.target.value)}>
               {boot.categories.map(t=><option key={t}>{t}</option>)}</select></label>
             <label>Tags<input name="tags" value={draft.tags || ''} maxLength={100} placeholder="AI, campus" onChange={e=>update('tags',e.target.value)}/></label>
           </div>
-          <details><summary>Preview Markdown</summary>
-            <div className="markdown" dangerouslySetInnerHTML={{__html:renderMarkdown(draft.body)}}/>
-          </details>
           <p>
             {user ? 'By ' + displayName(user) + ' · ' : ''}{editing ? 'Only you can edit this post.' : 'Save a private draft to continue on another device.'}
           </p>
@@ -846,6 +859,10 @@ function Compose({editing}) {
               </button>
             ))}
           </div>
+          <section className="livePreview">
+            <h3>Live preview</h3>
+            <div className="markdown" dangerouslySetInnerHTML={{__html:renderMarkdown(draft.body || 'Your story will appear here.')}}/>
+          </section>
         </fieldset>
       </form>
     </section>
@@ -861,14 +878,14 @@ function App() {
     document.body.classList.toggle('night', night)
   }, [night])
   const { user, posts } = boot
-  const [tag, setTag] = useState('All')
+  const [tag, setTag] = useState(() => new URLSearchParams(location.search).get('category') || 'All')
   const [query, setQuery] = useState('')
   const post = page.startsWith('edit/') ? boot.current : posts.find((p) => 'issue/' + p.id === page || 'edit/' + p.id === page)
   const offsets = useRef({})
   const first = useRef(true)
   function go(p, source, pop = false) {
     // Only public reading routes transition in-place. Django checks every write route.
-    if (!p || /^(login|new|edit|mine)/.test(p) || /^(login|new|edit|mine)/.test(page)) {
+    if (!p || /^(login|new|edit|mine|signup|profile)/.test(p) || /^(login|new|edit|mine|signup|profile)/.test(page)) {
       if (pop) location.reload()
       else location.assign(url(p))
       return
@@ -894,7 +911,7 @@ function App() {
   useLayoutEffect(() => {
     document.title =
       (post?.title ||
-        { home: '', login: 'Log in', issues: 'Blog Archive', mine: 'My Posts', new: 'New Post', about: 'About' }[page] ||
+        { home: '', signup: 'Sign up', profile: 'Edit profile', login: 'Log in', issues: 'Blog Archive', mine: 'My Posts', new: 'New Post', about: 'About' }[page] ||
         '') +
       (page === 'home' ? '' : ' · ') +
       siteTitle
@@ -969,7 +986,7 @@ function App() {
       </a>
       <Header />
       <main className="wrap" key={page} id="content" tabIndex="-1">
-        {page === 'mine' ? <MyPosts/> : page === 'home' ? (
+        {page === 'signup' || page === 'profile' ? <AccountForm signup={page === 'signup'}/> : page === 'mine' ? <MyPosts/> : page === 'home' ? (
           <Home />
         ) : page === 'issues' ? (
           <Archive />

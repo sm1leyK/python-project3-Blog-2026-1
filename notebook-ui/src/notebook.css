@@ -313,3 +313,39 @@ main:has(.walkSlot) .activity + .pad {
 }
 .markdown {white-space:normal}
 @media(max-width:650px){.inputs .minor {display:block;width:fit-content;margin:12px 0;white-space:nowrap}}
+
+/* Author controls */
+.accountMenu {position:relative}
+.accountMenu summary,.avatarList,.formatBar,.authorNote,.pillRow {display:flex;align-items:center;gap:8px}
+.accountMenu summary {cursor:pointer;list-style:none;color:var(--blue)}
+.accountMenu summary::-webkit-details-marker {display:none}
+.accountMenu summary svg,.authorNote svg {width:40px;height:40px;padding:4px;border:1px solid var(--line);border-radius:50%;flex-shrink:0}
+.accountMenu>div {position:absolute;top:calc(100% + 10px);right:0;z-index:20;display:grid;gap:12px;padding:18px;width:200px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 26px #201d151c;overflow-wrap:anywhere}
+.accountMenu strong,.summaryLine {color:var(--blue)}
+.accessForm small {display:block;color:var(--muted);margin:-13px 0 16px}
+.accessForm [role=alert] {color:var(--red)}
+.avatarList {margin:10px 0 24px;display:grid;grid-template-columns:repeat(3,1fr)}
+.avatarList button {border:1px solid var(--line);border-radius:12px;padding:6px}
+.avatarList svg {width:54px;height:50px;margin:auto}
+.avatarList [aria-pressed=true] {background:var(--card);border:2px solid var(--blue)}
+.authorNote {font:15px/1.5 var(--sans);margin:14px 0;color:var(--muted);overflow-wrap:anywhere}
+.pillRow {flex-wrap:wrap;margin:12px 0;font:550 14px/1.4 var(--sans);color:var(--blue)}
+.pillRow a,.pillRow button {padding:4px 10px;border-radius:20px;border:1px solid var(--line);overflow-wrap:anywhere}
+.pillRow a:hover,.pillRow button:hover,.pillRow [aria-pressed=true] {background:var(--blue);color:var(--paper)}
+.shelfItem {border-bottom:1px dashed var(--line)}
+.shelfItem .entry {border:0}
+.shelfItem .pillRow {margin:0 0 14px 158px}
+.latest .pillRow {margin-top:18px}
+.formatBar {flex-wrap:wrap;gap:5px;margin:8px 0}
+.formatBar button {border:1px solid var(--line);border-radius:7px;font:600 15px var(--sans);padding:7px;min-width:34px}
+.formatBar button:hover {background:var(--card)}
+.livePreview {margin:25px 0;padding:16px;border:1px dashed var(--line);border-radius:12px;max-height:380px;overflow:auto}
+.livePreview h3 {font:600 16px var(--sans);color:var(--blue)}
+.livePreview .markdown {font:17px/1.7 var(--title)}
+.livePreview .markdown a {color:var(--blue)}
+@media(max-width:840px){
+ .accountMenu>div {position:static;width:100%;box-shadow:none;border:0;padding:12px 0}
+ nav.open {width:200px;max-height:75vh;overflow:auto}
+ .shelfItem .pillRow {margin-left:0}
+ .formatBar button {min-height:40px}
+}

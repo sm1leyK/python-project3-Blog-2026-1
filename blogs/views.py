@@ -1,6 +1,7 @@
 """Django owns all content, authentication, validation and permissions."""
 from zoneinfo import ZoneInfo
 
+import django.contrib.auth as auth
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import LoginView
 from django.db.models.functions import Substr
@@ -10,8 +11,8 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe, require_http_methods, require_POST
 
-from .forms import BlogPostForm
-from .models import BlogPost
+from .forms import BlogPostForm, SignupForm, ProfileForm
+from .models import BlogPost, Profile
 
 PUBLICATION_ZONE = ZoneInfo("Asia/Shanghai")
 
@@ -22,6 +23,8 @@ def post_data(post, viewer, full=False):
         "body": post.text if full else post.excerpt,
         "full": full, "tag": post.category, "tags": post.tags,
         "draft": post.is_draft, "author": post.owner.get_username(),
+        "profile": profile_data(post.owner) if full else None,
+        "nickname": getattr(getattr(post.owner, "profile", None), "nickname", ""),
         "date": timezone.localdate(post.date_added, PUBLICATION_ZONE).isoformat(),
         "art": post.cover if post.cover is not None else (post.pk - 1) % 8,
         "editable": viewer.is_authenticated and post.owner_id == viewer.pk,
@@ -29,7 +32,7 @@ def post_data(post, viewer, full=False):
 
 
 def summaries():
-    return (BlogPost.objects.select_related("owner").defer("text")
+    return (BlogPost.objects.select_related("owner__profile").defer("text")
             .annotate(excerpt=Substr("text", 1, 120)).order_by("-date_added", "-pk"))
 
 
@@ -38,6 +41,7 @@ def notebook_context(request, page, form=None, post=None):
         "page": page, "posts": [], "categories": BlogPost.CATEGORIES,
         "user": request.user.get_username() if request.user.is_authenticated else "",
         "userId": request.user.pk,
+        "profile": profile_data(request.user) if request.user.is_authenticated else None,
         "today": timezone.localdate(timezone=PUBLICATION_ZONE).isoformat(),
     }
     if page in ("home", "issues", "about") or page.startswith("issue/"):
@@ -52,7 +56,7 @@ def notebook_context(request, page, form=None, post=None):
                 "art": form.cleaned_data.get("cover"), "tag": form["category"].value(),
                 "tags": form["tags"].value() or "",
             }
-        else:
+        elif "username" in form.fields:
             data["username"] = form["username"].value() or ""
     return {"notebook": data, "form": form, "post": post}
 
@@ -85,7 +89,7 @@ def forbidden(request, exception=None):
 @never_cache
 @require_safe
 def detail(request, pk):
-    post = BlogPost.objects.select_related("owner").filter(pk=pk, is_draft=False).first()
+    post = BlogPost.objects.select_related("owner__profile").filter(pk=pk, is_draft=False).first()
     if not post:
         return missing(request)
     context = notebook_context(request, f"issue/{pk}", post=post)
@@ -100,7 +104,7 @@ def detail(request, pk):
 @never_cache
 @require_safe
 def body(request, pk):
-    post = BlogPost.objects.select_related("owner").filter(pk=pk, is_draft=False).first()
+    post = BlogPost.objects.select_related("owner__profile").filter(pk=pk, is_draft=False).first()
     if not post:
         return JsonResponse({"error": "Not found"}, status=404)
     return JsonResponse(post_data(post, request.user, full=True))
@@ -172,3 +176,37 @@ def delete_post(request, pk):
     post.delete()
     request.session["notice"] = "Post deleted"
     return redirect("blogs:mine")
+
+
+def profile_data(user):
+    profile = getattr(user, "profile", None) or Profile(user=user)
+    return {"nickname": profile.nickname, "bio": profile.bio, "avatar": profile.avatar}
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect("blogs:mine")
+    form = SignupForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        auth.login(request, form.save())
+        return redirect("blogs:profile")
+    return render(request, "blogs/notebook.html", notebook_context(request, "signup", form))
+
+
+@never_cache
+@login_required
+@require_http_methods(["GET", "POST"])
+def profile(request):
+    record = getattr(request.user, "profile", None) or Profile(user=request.user)
+    form = ProfileForm(request.POST if request.method == "POST" else None, instance=record)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        request.session["notice"] = "Profile saved"
+        return redirect("blogs:mine")
+    context = notebook_context(request, "profile", form)
+    context["notebook"]["poses"] = Profile.POSES
+    if form.is_bound:
+        context["notebook"]["profile"] = {k: form[k].value() or "" for k in form.fields}
+    return render(request, "blogs/notebook.html", context)
