@@ -11,6 +11,7 @@
 </head>
 <body>
     <div id="root"></div>
+    {# Keep essential read and form flows available without the React bundle. #}
     <noscript>
         <main class="wrap">
             <a href="{% url 'blogs:home' %}">Blog (2026) #1</a>
@@ -31,6 +32,7 @@
             {% endif %}
         </main>
     </noscript>
+    {# Serialize initial data safely rather than interpolating user text into JavaScript. #}
     {{ notebook|json_script:"notebook-data" }}
     <div hidden id="auth-data" data-next="{{ next }}" data-logout="{% url 'logout' %}">{% csrf_token %}</div>
     <script type="module" src="{% static 'blogs/notebook/assets/notebook.js' %}?v=44"></script>

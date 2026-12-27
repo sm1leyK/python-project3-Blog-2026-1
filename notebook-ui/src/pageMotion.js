@@ -1,5 +1,7 @@
 // The same pen strokes and scroll interpolation as the home walk.
 // Different paths and performances for different notebook pages.
+// Each stop is [scroll fraction, horizontal fraction, vertical fraction].
+// Pose and remark sequences are keyed by the current route.
 const scenes = {
   issues: {
     points: [[0,0,0],[.14,1,.14],[.20,1,.14],[.42,.12,.30],[.60,.85,.56],[.82,.1,.77],[1,.75,1]],
@@ -52,6 +54,7 @@ export function sceneFor(page) {
   return scenes[page.split('/')[0]] || scenes.about
 }
 
+// Map normalized stops to the current viewport, with a compact mobile track.
 export function pageRoute(page, {width,height,size,duration,compact}) {
   const scene = sceneFor(page)
   const stops = scene.points.map(([t,x,y],i) => [
@@ -61,6 +64,7 @@ export function pageRoute(page, {width,height,size,duration,compact}) {
   return {size,duration:Math.max(1,duration),stops}
 }
 
+// Interpolate between adjacent hand-drawn poses; walking alternates leg frames.
 export function sceneDrawing(page, t) {
   const {points,poses} = sceneFor(page)
   let i=1

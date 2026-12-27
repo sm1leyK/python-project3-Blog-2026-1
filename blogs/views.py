@@ -18,6 +18,7 @@ PUBLICATION_ZONE = ZoneInfo("Asia/Shanghai")
 
 
 def post_data(post, viewer, full=False):
+    """Serialize a post already authorized by the caller. Lists omit the full body."""
     return {
         "id": post.pk, "title": post.title,
         "body": post.text if full else post.excerpt,
@@ -32,11 +33,14 @@ def post_data(post, viewer, full=False):
 
 
 def summaries():
+    """Return a stable date/ID order and fetch only the first 120 characters of text."""
+    # Join related records in the same query to avoid one author query per card.
     return (BlogPost.objects.select_related("owner__profile").defer("text")
             .annotate(excerpt=Substr("text", 1, 120)).order_by("-date_added", "-pk"))
 
 
 def notebook_context(request, page, form=None, post=None):
+    """Build the initial JSON payload; Django remains the authority for permissions."""
     data = {
         "page": page, "posts": [], "categories": BlogPost.CATEGORIES,
         "user": request.user.get_username() if request.user.is_authenticated else "",
@@ -44,10 +48,12 @@ def notebook_context(request, page, form=None, post=None):
         "profile": profile_data(request.user) if request.user.is_authenticated else None,
         "today": timezone.localdate(timezone=PUBLICATION_ZONE).isoformat(),
     }
+    # Every public list excludes drafts before serialization; hiding cards in React is not enough.
     if page in ("home", "issues", "about") or page.startswith("issue/"):
         data["posts"] = [post_data(p, request.user) for p in summaries().filter(is_draft=False)]
     if post:
         data["current"] = post_data(post, request.user, full=True)
+    # Preserve submitted values and validation errors when a POST is rejected.
     if form is not None and form.is_bound:
         data["errors"] = [str(message) for errors in form.errors.values() for message in errors]
         if isinstance(form, BlogPostForm):
@@ -62,6 +68,7 @@ def notebook_context(request, page, form=None, post=None):
 
 
 class NotebookLogin(LoginView):
+    """Reuse Django authentication while supplying the notebook interface data."""
     template_name = "blogs/notebook.html"
 
     def get_context_data(self, **kwargs):
@@ -89,6 +96,7 @@ def forbidden(request, exception=None):
 @never_cache
 @require_safe
 def detail(request, pk):
+    """Serve a public article and consume one-time publication notices."""
     post = BlogPost.objects.select_related("owner__profile").filter(pk=pk, is_draft=False).first()
     if not post:
         return missing(request)
@@ -104,6 +112,7 @@ def detail(request, pk):
 @never_cache
 @require_safe
 def body(request, pk):
+    """Load a public full article on demand; the archive sends summaries only."""
     post = BlogPost.objects.select_related("owner__profile").filter(pk=pk, is_draft=False).first()
     if not post:
         return JsonResponse({"error": "Not found"}, status=404)
@@ -113,6 +122,7 @@ def body(request, pk):
 @never_cache
 @require_safe
 def search(request):
+    """Return matching public post IDs without leaking private drafts."""
     q = request.GET.get("q", "").strip()[:160]
     ids = BlogPost.objects.filter(is_draft=False, text__icontains=q).values_list("pk", flat=True)
     return JsonResponse(list(ids) if q else [], safe=False)
@@ -122,6 +132,7 @@ def search(request):
 @login_required
 @require_safe
 def mine(request):
+    """List only the signed-in user’s articles, including their private drafts."""
     context = notebook_context(request, "mine")
     data = context["notebook"]
     data["mine"] = [post_data(p, request.user) for p in summaries().filter(owner=request.user)]
@@ -134,24 +145,30 @@ def mine(request):
 @login_required
 @require_http_methods(["GET", "POST"])
 def compose(request, pk=None):
+    """Create or update an article through a ModelForm after checking ownership."""
     post = None
     if pk is not None:
         post = BlogPost.objects.filter(pk=pk).first()
+        # Hide the existence of another user’s draft. Refuse edits to public posts owned by others.
         if not post or (post.is_draft and post.owner_id != request.user.pk):
             return missing(request)
         if post.owner_id != request.user.pk:
             return forbidden(request)
     was_draft = post is not None and post.is_draft
+    # instance=None creates a new row; passing the existing row updates the same primary key.
     form = BlogPostForm(request.POST if request.method == "POST" else None, instance=post)
     if request.method == "POST" and form.is_valid():
         saved = form.save(commit=False)
+        # Never trust an author ID submitted by the browser.
         saved.owner = request.user
         saved.is_draft = request.POST.get("action", "draft" if was_draft else "publish") == "draft"
+        # Use the first publication date, but do not reset it during ordinary edits.
         if was_draft and not saved.is_draft:
             saved.date_added = timezone.now()
         saved.save()
         if not pk:
             request.session["clear_draft"] = True
+        # POST -> redirect -> GET avoids a duplicate write when the user refreshes.
         if saved.is_draft:
             request.session["notice"] = "Draft saved"
             return redirect("blogs:mine")
@@ -166,6 +183,7 @@ def compose(request, pk=None):
 @login_required
 @require_POST
 def delete_post(request, pk):
+    """Require login, POST, ownership and explicit confirmation before deleting."""
     post = BlogPost.objects.filter(pk=pk).first()
     if not post or (post.is_draft and post.owner_id != request.user.pk):
         return missing(request)
@@ -179,6 +197,7 @@ def delete_post(request, pk):
 
 
 def profile_data(user):
+    """Use default display fields without creating an empty profile on a read."""
     profile = getattr(user, "profile", None) or Profile(user=user)
     return {"nickname": profile.nickname, "bio": profile.bio, "avatar": profile.avatar}
 
@@ -186,6 +205,7 @@ def profile_data(user):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def signup(request):
+    """Validate account creation with Django and establish the new login session."""
     if request.user.is_authenticated:
         return redirect("blogs:mine")
     form = SignupForm(request.POST if request.method == "POST" else None)
@@ -199,6 +219,7 @@ def signup(request):
 @login_required
 @require_http_methods(["GET", "POST"])
 def profile(request):
+    """Edit only the current user’s one-to-one profile."""
     record = getattr(request.user, "profile", None) or Profile(user=request.user)
     form = ProfileForm(request.POST if request.method == "POST" else None, instance=record)
     if request.method == "POST" and form.is_valid():

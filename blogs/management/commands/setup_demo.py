@@ -16,8 +16,10 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         call_command("migrate", interactive=False, verbosity=0)
         User = get_user_model()
+        # Reuse an existing author when possible; never reset a password.
         writer = next((n for n in AUTHORS if User.objects.filter(username=n).exists()), "sm1ley")
         credentials = []
+        # Keep account creation and missing-post import in one database transaction.
         with transaction.atomic():
             pending = import_plan()
             for name in (writer, "demo-reader"):
