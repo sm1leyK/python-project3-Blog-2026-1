@@ -3,6 +3,8 @@ from . import views
 
 app_name = 'blogs'
 
+# URL names are shared by Django redirects and template links.
+# Integer PK routes identify one database record; views enforce access.
 urlpatterns = [
     path("accounts/signup/", views.signup, name="signup"),
     path("accounts/profile/", views.profile, name="profile"),
